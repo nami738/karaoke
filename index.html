@@ -15,19 +15,19 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#121214);--ink:light-dark(#161618,#f3f3f5);--sub:light-dark(#5e5e65,#a9a9b2);
---line:light-dark(#dededf,#34343a);--soft:light-dark(#f2f2f4,#222226);--vin:light-dark(#161618,#2a2a2f);--grv:light-dark(#37373c,#48484f);--red:#d42a22;
+--line:light-dark(#dededf,#34343a);--soft:light-dark(#f2f2f4,#222226);--vin:light-dark(#161618,#2a2a2f);--grv:light-dark(#37373c,#48484f);--red:#d42a22;--ground:light-dark(#e9e9ed,#000);
 --hi:light-dark(#d42a22,#ff6259);--lo:light-dark(#161618,#e9e9ee);--btn:light-dark(#161618,#f3f3f5);--btnink:light-dark(#fff,#161618);--bad:light-dark(#b3261e,#ff9b92)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .num{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;border:0;background:none;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 h2{font-size:21px;font-weight:800;line-height:1.3;margin:0 0 8px}
 .wrap{max-width:720px;margin:auto;padding-inline:max(20px,env(safe-area-inset-left))}
-header{overflow:hidden;padding-top:env(safe-area-inset-top)}header .wrap{position:relative}
+header{background:var(--bg);overflow:hidden;padding-top:env(safe-area-inset-top)}header .wrap{position:relative}
 .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding-top:12px;pointer-events:none}
 .top h1{font-size:15px;font-weight:800;margin:0;line-height:1.35}
 .top button{pointer-events:auto;padding:0 16px;border-radius:22px;background:var(--bg);font-weight:700;font-size:15px}
@@ -57,7 +57,26 @@ header{overflow:hidden;padding-top:env(safe-area-inset-top)}header .wrap{positio
 .lab{margin:0;font-size:14px;font-weight:700}
 #best{font-size:clamp(66px,21.5vw,84px);font-weight:800;line-height:1;margin:2px 0 0;letter-spacing:-.05em;white-space:nowrap}
 #best small{font-size:.5em;letter-spacing:-.02em}#best i{font:700 16px "Hiragino Sans",sans-serif;margin-left:5px;letter-spacing:0}
-section{padding-top:36px}
+main.wrap{padding-inline:12px;padding-top:2px}
+section{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin-top:14px;scroll-margin-top:10px}
+#nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:none;border:0;padding:0}
+#nav button{display:flex;align-items:center;gap:8px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:68px;font-weight:800;font-size:16px;line-height:1.35}
+#nav span{flex:1}#nav small{display:block;color:var(--sub);font-size:14px;font-weight:400}
+#nav button::after,#slist .row::after{content:"";width:8px;height:8px;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-right:2px}
+#hdlg,#ldlg{background:var(--ground)}#hdlg .dh,#ldlg .dh{background:var(--ground)}#hdlg .db,#ldlg .db{padding-inline:12px}#hdlg .seg,#ldlg .seg{background:var(--bg)}
+#hist .dayc:first-child{margin-top:0}
+#jump{display:flex;gap:6px;overflow-x:auto;margin-inline:-12px;padding:2px 12px}#jump button{flex:none;min-width:44px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-weight:700;padding:0 10px}
+.grp{scroll-margin-top:calc(64px + env(safe-area-inset-top));margin-bottom:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.grp h3{margin:0;padding:8px 14px;font-size:17px;font-weight:800;border-bottom:2px solid var(--ink)}.grp .row{padding:11px 14px;font-size:17px}.grp .row>:first-child{flex:1}.grp .row:last-child{border-bottom:0}.grp .row small{line-height:1.45}
+.dayc{background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+.dayc summary{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px;cursor:pointer;list-style:none;touch-action:manipulation}.dayc summary::-webkit-details-marker{display:none}
+.dayc summary>:first-child{flex:1}.dayc summary b{font-size:17px}.dayc summary small{display:block;color:var(--sub);font-size:14px;font-weight:400;line-height:1.4}
+.dayc summary .num{font-size:20px;font-weight:800;line-height:1.3}.dayc .r{text-align:right;flex:none}
+.dayc summary::after,.dayc .row::after{content:"";width:8px;height:8px;border:solid var(--sub);border-width:2px 2px 0 0;flex:none;transform:rotate(135deg);margin:-5px 2px 0 2px}
+.dayc[open] summary::after{transform:rotate(-45deg);margin-top:5px}.dayc[open] summary{border-bottom:2px solid var(--ink)}
+.dayc .row{padding:12px 14px;min-height:56px;font-size:17px}.dayc .row>:first-child{flex:1}.dayc .row:last-child{border-bottom:0}.dayc .row:nth-child(odd){background:var(--soft)}
+.dayc .row::after{transform:rotate(45deg);margin:0 4px 0 0;width:7px;height:7px;opacity:.7}.dayc .row.hi .num{color:var(--hi)}
+#rlist .row:last-child,#glist .goal:last-child{border-bottom:0}
 .note{color:var(--sub);margin:0;font-size:15px}
 .key{display:flex;gap:20px;color:var(--sub);font-size:15px;margin:0}
 .key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:7px}
@@ -138,6 +157,11 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 @keyframes flash{0%{transform:scale(0);opacity:1}60%{opacity:.9}100%{transform:scale(3);opacity:0}}
 #goal h2{font-size:clamp(46px,15.5vw,104px);font-weight:800;line-height:1.15;margin:0;white-space:nowrap;background:linear-gradient(100deg,#ffd166 0 35%,#fffbe6 48%,#ffb52e 60% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:stamp .6s .45s cubic-bezier(.2,1.5,.4,1) backwards,shine 2.6s 1s linear infinite}
 @keyframes shine{from{background-position:100% 0}to{background-position:-60% 0}}
+#cong{position:fixed;inset:0;z-index:8;pointer-events:none}#cong canvas{position:absolute;inset:0;width:100%;height:100%}
+#cong div{position:absolute;left:16px;right:16px;top:calc(66px + env(safe-area-inset-top));max-width:480px;margin:auto;background:var(--red);color:#fff;border-radius:12px;padding:14px 18px 14px 76px;min-height:80px;box-shadow:0 8px 28px #0005;animation:cin .45s cubic-bezier(.2,1.3,.4,1)}
+#cong div::before{content:"";position:absolute;left:14px;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;background:radial-gradient(circle,#fff 0 3px,#d42a22 3.5px 9px,#0000 9.5px),conic-gradient(#fff5,#fff0 14%,#fff0 36%,#fff5 50%,#fff0 64%,#fff0 86%,#fff5),#161618;animation:spin 1.6s linear infinite}
+#cong.out div{animation:cout .25s ease-in forwards}@keyframes cin{from{transform:translateY(-160%)}}@keyframes cout{to{transform:translateY(-180%)}}
+#cong b{display:block;font-size:19px;font-weight:800;line-height:1.35}#cong span{display:block;font-size:15px;line-height:1.45}
 .gold{justify-self:center;width:min(54vw,27vh,240px);aspect-ratio:1;margin-bottom:22px}
 .gd{background:radial-gradient(circle,#0a0703 0 3%,#fff3c4 3.4% 30%,#0000 30.5%),conic-gradient(#fff9,#fff0 12%,#fff0 38%,#fff9 50%,#fff0 62%,#fff0 88%,#fff9),repeating-radial-gradient(circle,#e8a51c 0 4px,#b97a08 4.5px 5px,#e8a51c 5.5px);animation:roll 1.1s .2s cubic-bezier(.15,.8,.25,1) backwards,spin 5s 1.3s linear infinite}
 .gd::after{content:"";position:absolute;left:50%;top:27%;width:8%;height:8%;margin-left:-4%;border-radius:50%;background:#b97a08}
@@ -170,6 +194,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 </div></header>
 
 <main class="wrap">
+<section id="nav" hidden><button id="hopen"><span>これまでの記録<small id="hn"></small></span></button><button id="lopen"><span>曲一覧<small id="ln"></small></span></button></section>
 <section id="goals" hidden><h2>目標</h2><div id="glist"></div>
 <div class="gbtn"><button class="plain" id="gadd">目標を立てる</button><button class="plain" id="gpast"></button></div></section>
 <div id="filled" hidden>
@@ -183,8 +208,6 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <section><h2>十八番ランキング</h2>
 <div class="seg" id="rmode" role="group" aria-label="並べ方"></div><p class="note" id="rnote" style="margin-top:10px"></p>
 <div id="rlist"></div><button class="plain" id="rmore" style="margin-top:16px">さらに表示</button></section>
-<section><h2>これまでの記録</h2><p class="note">タップすると編集・削除できます。</p>
-<div id="hist"></div><button class="plain" id="more" style="margin-top:16px">さらに表示</button></section>
 </div>
 <section id="empty" hidden><h2>最初の1曲を記録しよう</h2>
 <p>下の「記録を追加」から曲名と点数を入れると、ここに点数のグラフが出ます。2回目からは、曲は選ぶだけです。</p>
@@ -207,6 +230,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <label for="score">点数</label>
 <input id="score" class="num" inputmode="decimal" autocomplete="off" placeholder="92.222" aria-describedby="hint">
 <p class="note" id="hint" aria-live="polite"></p>
+<label id="nkl" hidden>よみがな（曲一覧の並び順に使います）<input id="nkana" autocomplete="off" placeholder="ひらがなで入力・あとからでもOK"></label>
 <label>日付<input id="date" type="date" required></label>
 <button class="main" id="save">保存</button>
 <button type="button" class="plain bad" id="del" hidden>この記録を削除</button>
@@ -225,17 +249,27 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <p class="note">曲名を直すと、過去の記録にも反映されます。</p>
 <div id="songs"></div></div></dialog>
 
+<dialog id="hdlg" aria-labelledby="hh"><div class="dh"><h2 id="hh">これまでの記録</h2><button id="hclose">閉じる</button></div>
+<div class="db"><div class="seg" id="hview" role="group" aria-label="表示する機種"></div><p class="note">曲をタップすると編集・削除できます。</p>
+<div id="hist"></div><button class="plain" id="more">さらに表示</button></div></dialog>
+
+<dialog id="ldlg" aria-labelledby="lh"><div class="dh"><h2 id="lh">曲一覧</h2><button id="lclose">閉じる</button></div>
+<div class="db"><input id="lq" type="search" placeholder="曲名で絞り込む" aria-label="曲名で絞り込む" autocomplete="off" enterkeyhint="done">
+<div id="jump" role="group" aria-label="頭文字へ移動"></div><div id="slist"></div></div></dialog>
+
 <dialog id="sdlg" aria-labelledby="st"><div class="dh"><h2 id="st">曲の編集</h2><button id="sclose">閉じる</button></div>
 <form class="db" id="sform"><label>曲名<input id="sname" autocomplete="off"></label>
+<label>よみがな（曲一覧の並び順に使います）<input id="skana" autocomplete="off" placeholder="ひらがなで入力"></label>
 <p class="note" id="snote"></p>
-<button class="main">曲名を保存</button><button type="button" class="plain bad" id="sdel"></button></form></dialog>
+<button class="main">保存</button><button type="button" class="plain bad" id="sdel"></button></form></dialog>
 
 <dialog id="gdlg" aria-labelledby="gh"><div class="dh"><h2 id="gh"></h2><button id="gclose">閉じる</button></div>
 <form class="db" id="gform" novalidate>
 <div class="f"><span>どっちの目標？</span><div class="seg" id="gtype" role="group" aria-label="目標の種類"></div></div>
 <div class="f" id="gsl"><span>曲</span><div class="sel" style="margin:0"><button type="button" class="pk" id="gsong" aria-haspopup="dialog"></button></div></div>
 <div class="f"><span>機種</span><div class="seg" id="gm" role="group" aria-label="機種"></div></div>
-<label>目標の点数<input id="gt" class="num" inputmode="decimal" placeholder="95" autocomplete="off" aria-describedby="ghint"></label>
+<div class="f"><span>目標の内容</span><div class="seg" id="gkind" role="group" aria-label="目標の内容"></div></div>
+<label id="gtl">目標の点数<input id="gt" class="num" inputmode="decimal" placeholder="95" autocomplete="off" aria-describedby="ghint"></label>
 <p class="note" id="ghint" aria-live="polite"></p>
 <button class="main" id="gsave">この目標にする</button>
 <button type="button" class="plain bad" id="gdel">この目標を削除</button></form></dialog>
@@ -256,6 +290,8 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <dialog id="rec" aria-labelledby="rt"><canvas aria-hidden="true"></canvas><h2 id="rt">NEW RECORD</h2>
 <div class="disc2"><p id="rscore" class="num"></p></div><p id="rsongn"></p><p id="rdiff"></p><button id="rclose">閉じる</button></dialog>
 
+<div id="cong" role="status" hidden><canvas aria-hidden="true"></canvas><div><b>おめでとう！曲の最高記録を更新</b><span class="num" id="ctext"></span></div></div>
+
 <div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
 
 <script>
@@ -271,14 +307,14 @@ const long=s=>{const[y,m,d]=s.split('-').map(Number);return`${y}年${m}月${d}�
 const okDate=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s))return false;const[y,m,d]=s.split('-').map(Number),t=new Date(y,m-1,d);return t.getMonth()===m-1&&t.getDate()===d};
 const okScore=n=>typeof n==='number'&&n>=0&&n<=100;
 
-// 保存データ: songs=[{id,name}], recs=[{id,song,score,date,at,m:機種}], goals=[{id,song,m,target,base}]（songが空なら機種の目標）
+// 保存データ: songs=[{id,name,kana:よみがな}], recs=[{id,song,score,date,at,m:機種}], goals=[{id,song,m,target,base,beat}]（songが空なら機種の目標、beatなら「targetの記録を超える」目標）
 function clean(o){
   if(!o||!Array.isArray(o.songs)||!Array.isArray(o.recs))throw Error('format');
-  const songs=o.songs.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&s.name.trim()).map(s=>({id:s.id,name:s.name.trim()}));
+  const songs=o.songs.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&s.name.trim()).map(s=>({id:s.id,name:s.name.trim(),...(typeof s.kana==='string'&&s.kana.trim()?{kana:s.kana.trim()}:{})}));
   const ids=new Set(songs.map(s=>s.id));
   const recs=o.recs.filter(r=>r&&typeof r.id==='string'&&ids.has(r.song)&&okScore(r.score)&&okDate(String(r.date))).map(r=>({id:r.id,song:r.song,score:r.score,date:r.date,at:+r.at||0,m:typeof r.m==='string'?r.m.trim():''}));
   const goals=(Array.isArray(o.goals)?o.goals:[]).filter(g=>g&&typeof g.id==='string'&&['score',undefined].includes(g.type)&&g.target>0&&g.target<=100&&(!g.song||ids.has(g.song)))
-    .map(g=>({id:g.id,song:g.song||'',m:typeof g.m==='string'?g.m:'*',target:+g.target,base:+g.base||0}));
+    .map(g=>({id:g.id,song:g.song||'',m:typeof g.m==='string'?g.m:'*',target:+g.target,base:+g.base||0,...(g.beat?{beat:true}:{})}));
   return{songs,recs,goals};
 }
 let S={songs:[],recs:[],goals:[]},raw=null;
@@ -306,9 +342,9 @@ function shut(d,then){
   if(!d.open||d.classList.contains('out'))return;
   d.classList.add('out');
   const end=()=>{
-    if(d.contains($('toast')))document.body.append($('toast'));
+    ['toast','cong'].forEach(i=>{if(d.contains($(i)))document.body.append($(i))});
     d.close();d.classList.remove('out');
-    if(dirty&&!opened()){dirty=false;render()}
+    if(dirty&&!opened()){dirty=false;render()}else if(dirty)refresh();
     then?.();
   };
   if(still())end();else setTimeout(end,190);
@@ -432,7 +468,7 @@ $('klist').onclick=e=>{const b=e.target.closest('[data-s]');if(b)shut($('kdlg'),
 
 function drawSong(){
   const a=ofSong(cur,view);if(!a.length)return;
-  const sg=S.goals.find(g=>g.song===cur&&(view==='*'||g.m===view)&&!ev(g).done);$('sgoal').textContent=sg?`この曲の目標: ${trim(sg.target)}点（${gLeft(sg,ev(sg))}）`:'この曲の目標を立てる';$('sgoal').onclick=()=>openGoal(sg,cur);
+  const sg=S.goals.find(g=>g.song===cur&&(view==='*'||g.m===view)&&!ev(g).done);$('sgoal').textContent=sg?sg.beat?`この曲の目標: 記録を更新（${gLeft(sg,ev(sg))}）`:`この曲の目標: ${trim(sg.target)}点（${gLeft(sg,ev(sg))}）`:'この曲の目標を立てる';$('sgoal').onclick=()=>openGoal(sg,cur);
   $('song').innerHTML=`<span>${esc(name(cur))}${badge(cur,view)}</span>`;
   const v=a.every(r=>r.m===a[0].m)?spread(a):null;
   $('sinfo').textContent=`最高 ${f3(top(a).score)}点・平均 ${f3(avg(a))}点・${a.length}回`+(v==null?'':`・${steady(v)}（±${v.toFixed(2)}点）`);
@@ -440,6 +476,7 @@ function drawSong(){
     const q=a.slice(0,i).filter(r=>r.m===a[i].m).at(-1),d=q?Math.round((a[i].score-q.score)*1000)/1000:null;
     return`${long(a[i].date)}${view==='*'?`・${esc(a[i].m||'機種なし')}`:''}<br><b class="num">${f3(a[i].score)}点</b>`+(d==null?'':`　前回${view==='*'?'（同じ機種）':''}比 ${d>0?'+':d<0?'−':'±'}${f3(Math.abs(d))}点`)});
 }
+const days=new Map(); // 日付ごとの開閉
 let bestNow=0,drawn=null;
 const label=t=>{const e=$('bsong');e.textContent=t;e.className=t.length>16?'l':t.length>7?'m':''};
 function render(){
@@ -448,6 +485,7 @@ function render(){
   $('filled').hidden=!has;$('empty').hidden=S.recs.length>0;$('view').hidden=!S.recs.length;
   seg($('view'),[...machines().map(m=>[m,m]),['*','すべて']],view);
   drawGoals();drawYears();
+  $('nav').hidden=!S.recs.length;$('hn').textContent=`${S.recs.length}件`;$('ln').textContent=`${new Set(S.recs.map(r=>r.song)).size}曲`;
   $('blab').textContent=view&&view!=='*'?`${view}の自己最高点`:'自己最高点';
   if(b){if(b.score!==bestNow){const a=bestNow;bestNow=b.score;anim('best',a?600:1000,k=>big($('best'),a+(b.score-a)*k,'<i>点</i>'))}label(name(b.song));$('bdate').textContent=long(b.date).replace(/\(.\)/,'')+(view==='*'&&b.m?'・'+b.m:'')}
   else{bestNow=0;cancelAnimationFrame(runs.best);$('best').innerHTML='--<small>.---</small><i>点</i>';label(S.recs.length?'記録はまだありません':'まだ記録がありません');$('bdate').textContent=''}
@@ -455,14 +493,22 @@ function render(){
   const ss=recent().filter(s=>vs.some(r=>r.song===s.id));
   if(!ss.some(s=>s.id===cur))cur=ss[0].id;
   drawDay();drawSong();drawRank();
+  updateHist();
+}
+const refresh=()=>{if($('hdlg').open)updateHist();if($('ldlg').open)drawSongs()};
+function updateHist(){
+  if(!$('hdlg').open)return;
   const ids=new Set(S.recs.map(r=>r.id)),gone=drawn?[...$('hist').querySelectorAll('[data-r]')].filter(e=>!ids.has(e.dataset.r)):[];
   if(!gone.length||gone.length>12||still())return drawHist();
   gone.forEach(e=>{e.style.overflow='hidden';e.style.minHeight=0;e.animate([{height:e.offsetHeight+'px',opacity:1},{height:0,paddingBlock:0,opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'})});
   setTimeout(drawHist,250);
 }
 function drawHist(){
+  seg($('hview'),[...machines().map(m=>[m,m]),['*','すべて']],view);
   const a=[...V()].sort((x,y)=>asc(y,x)),ds=[...new Set(a.map(r=>r.date))];
-  $('hist').innerHTML=ds.slice(0,shown).map(d=>`<p class="day">${long(d)}</p>`+a.filter(r=>r.date===d).map(r=>`<button class="row" data-r="${esc(r.id)}"><span>${esc(name(r.song))}${tag(r)}</span><span class="num">${f3(r.score)}</span></button>`).join('')).join('');
+  $('hist').innerHTML=ds.slice(0,shown).map(d=>{const l=a.filter(r=>r.date===d),b=top(l),one=l.every(r=>r.m===l[0].m);
+    return`<details class="dayc" data-d="${d}"${days.get(d)??true?' open':''}><summary><span><b>${long(d)}</b><small>${l.length}曲${one&&l.length>1?`・平均 ${f3(avg(l))}`:''}</small></span><span class="r"><span class="num">${f3(b.score)}</span><small>この日の最高</small></span></summary>`+l.map(r=>`<button class="row${r===b&&l.length>1?' hi':''}" data-r="${esc(r.id)}"><span>${esc(name(r.song))}${tag(r)}</span><span class="num">${f3(r.score)}</span></button>`).join('')+'</details>'}).join('');
+  if(!a.length)$('hist').innerHTML='<p class="note">この機種の記録はまだありません。</p>';
   $('more').hidden=ds.length<=shown;
   if(drawn){const n=a.filter(r=>!drawn.has(r.id));if(n.length<=12)n.forEach(r=>$('hist').querySelector(`[data-r="${CSS.escape(r.id)}"]`)?.classList.add('new'))}
   drawn=new Set(S.recs.map(r=>r.id));
@@ -478,6 +524,7 @@ function drawList(){
 function openAdd(){editing=null;picked=null;$('q').value='';$('date').value=today();mach=load('karaoke-mach')||mach||'DAM';drawMach();drawList();step(1);$('dlg').showModal();$('dclose').focus()}
 function choose(p){
   picked=p;$('pname').textContent=p.name;
+  const ask=!p.id&&!yomi(p);$('nkl').hidden=!ask;$('nkana').value=ask?guess(p.name):'';
   stats();
   $('del').hidden=!editing;$('score').value=editing?f3(editing.score):'';hint();step(2,$('dlg').open?'fromR':'');
   if(!editing)$('score').focus();
@@ -511,8 +558,8 @@ $('s2').onsubmit=e=>{
   e.preventDefault();const n=parse($('score').value),d=$('date').value;if(n==null)return;
   if(!okDate(d)){toast('日付を入れてください。');return}
   if(!mach){toast('機種を選んでください。');return}
-  const N=copy(),old=top(S.recs.filter(r=>r.m===mach));let id=picked.id;
-  if(!id){id=uid();N.songs.push({id,name:picked.name})}
+  const N=copy(),old=top(S.recs.filter(r=>r.m===mach)),sb=picked.id?top(ofSong(picked.id,mach)):null;let id=picked.id;
+  if(!id){id=uid();const k=norm($('nkana').value);N.songs.push({id,name:picked.name,...(k?{kana:k}:{})})}
   const ed=editing;
   if(ed)Object.assign(N.recs.find(r=>r.id===ed.id),{song:id,score:n,date:d,m:mach});
   else N.recs.push({id:uid(),song:id,score:n,date:d,at:Date.now(),m:mach});
@@ -521,14 +568,49 @@ $('s2').onsubmit=e=>{
   const won=S.goals.filter(g=>!was.has(g.id)&&ev(g).done);
   if(ed){shut($('dlg'),()=>cheer(won,()=>toast('記録を直しました。',prev)));return}
   document.activeElement?.blur();$('q').value='';drawList();step(1,'fromL');
-  const say=()=>toast(`${picked.name} ${f3(n)}点を保存しました。`,prev);
+  const nm=picked.name,m=mach,up=sb&&n>sb.score&&n<=old.score; // 機種全体の最高点を超えたときは NEW RECORD が出る
+  const say=()=>{toast(`${nm} ${f3(n)}点を保存しました。`,prev);if(up)congrats(nm,m,sb.score,n)};
   if(old&&n>old.score)celebrate(`${picked.name}（${mach}）`,n,old.score,()=>cheer(won,say));else cheer(won,say);
 };
 $('del').onclick=()=>{const p=S,N=copy();N.recs=N.recs.filter(r=>r.id!==editing.id);if(commit(N)){shut($('dlg'));toast('記録を削除しました。',p)}};
 $('hist').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;editing=S.recs.find(r=>r.id===b.dataset.r);$('date').value=editing.date;mach=editing.m;drawMach();choose(S.songs.find(s=>s.id===editing.song));$('dlg').showModal()};
+$('hist').addEventListener('click',e=>{const d=e.target.closest('summary')?.parentElement;if(d)days.set(d.dataset.d,!d.open)});
+$('hopen').onclick=()=>{drawn=null;shown=15;$('hdlg').showModal();drawHist();$('hdlg').scrollTop=0};$('hclose').onclick=()=>shut($('hdlg'));
+$('hview').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;view=b.dataset.m;keep('karaoke-view',view);shown=15;dirty=true;drawHist()};
+
+// ---- 曲一覧（あいうえお順） ----
+// 漢字は読みが分からないと並べられないので、よく歌われる曲の読みを持っておく。ない曲は自分で入れてもらう
+const YOMI=Object.fromEntries(`満ちてゆく,みちてゆく 水平線,すいへいせん 旅路,たびじ 夜の歯車,よるのはぐるま 深海少女,しんかいしょうじょ 曇天,どんてん 天ノ弱,あまのじゃく 常夜燈,じょうやとう 少女レイ,しょうじょれい 劇場,げきじょう 食卓,しょくたく 正解,せいかい 灰色と青,はいいろとあお 神っぽいな,かみっぽいな 可愛くてごめん,かわいくてごめん 帰ろう,かえろう 金木犀,きんもくせい 帰りの会,かえりのかい 恋愛裁判,れんあいさいばん 夜に駆ける,よるにかける 群青,ぐんじょう 怪物,かいぶつ 紅蓮華,ぐれんげ 炎,ほむら 残酷な天使のテーゼ,ざんこくなてんしのてーぜ 打上花火,うちあげはなび 白日,はくじつ 猫,ねこ 裸の心,はだかのこころ 高嶺の花子さん,たかねのはなこさん 花束,はなたば 点描の唄,てんびょうのうた 青と夏,あおとなつ 春愁,しゅんしゅう 僕のこと,ぼくのこと 感電,かんでん 馬と鹿,うまとしか 地球儀,ちきゅうぎ 海の幽霊,うみのゆうれい 春雷,しゅんらい 丸ノ内サディスティック,まるのうちさでぃすてぃっく 歌うたいのバラッド,うたうたいのばらっど 小さな恋のうた,ちいさなこいのうた 奏,かなで 栄光の架橋,えいこうのかけはし 千本桜,せんぼんざくら 天体観測,てんたいかんそく 虹,にじ 空も飛べるはず,そらもとべるはず 粉雪,こなゆき 雪の華,ゆきのはな 香水,こうすい 恋,こい 私は最強,わたしはさいきょう 新時代,しんじだい 逆光,ぎゃっこう 怪獣の花唄,かいじゅうのはなうた 踊り子,おどりこ 花占い,はなうらない 晩餐歌,ばんさんか 幾億光年,いくおくこうねん 唱,しょう 青のすみか,あおのすみか 命に嫌われている。,いのちにきらわれている 脳漿炸裂ガール,のうしょうさくれつがーる 裏表ラバーズ,うらおもてらばーず 砂の惑星,すなのわくせい 強風オールバック,きょうふうおーるばっく 夜もすがら君想ふ,よもすがらきみおもう 人マニア,ひとまにあ 廻廻奇譚,かいかいきたん`.split(' ').map(x=>x.split(',')).map(([n,k])=>[norm(n),k]));
+const READ=/^[\u3041-\u3096ーa-z0-9]/,bare=t=>norm(t).replace(/[^\p{L}\p{N}ー]/gu,'');
+// 読みが分からない（漢字が入っている）曲は空文字
+const yomi=s=>{const t=bare(s.kana||YOMI[norm(s.name)]||s.name);return/\p{Script=Han}/u.test(t)||!READ.test(t)?'':t};
+const ROWS=['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','やゆよ','らりるれろ','わをん'];
+function group(y){
+  if(!y)return'よみがな未設定';
+  const c=y[0].normalize('NFD')[0],big={ぁ:'あ',ぃ:'い',ぅ:'う',ぇ:'え',ぉ:'お',っ:'つ',ゃ:'や',ゅ:'ゆ',ょ:'よ',ゎ:'わ',ゕ:'か',ゖ:'け'}[c]||c,r=ROWS.find(x=>x.includes(big));
+  return r?r[0]:/[a-z]/.test(c)?'A–Z':'0–9';
+}
+function drawSongs(){
+  const k=norm($('lq').value),sung=new Set(S.recs.map(r=>r.song)),co=new Intl.Collator('ja',{numeric:true});
+  const a=S.songs.filter(s=>sung.has(s.id)).map(s=>({s,y:yomi(s)})).filter(x=>norm(x.s.name).includes(k)||x.y.includes(k)).sort((p,q)=>co.compare(p.y,q.y)||co.compare(p.s.name,q.s.name));
+  const gs=[...ROWS.map(r=>r[0]),'A–Z','0–9','よみがな未設定'].map(g=>[g,a.filter(x=>group(x.y)===g)]).filter(x=>x[1].length);
+  $('jump').hidden=gs.length<3||!!k;$('jump').innerHTML=gs.map(([g],i)=>`<button type="button" data-j="${i}">${g==='よみがな未設定'?'未設定':g}</button>`).join('');
+  $('slist').innerHTML=gs.map(([g,l],i)=>`<div class="grp" id="grp${i}"><h3>${g}</h3>${g==='よみがな未設定'?'<p class="note" style="padding:8px 14px 0">タップしてよみがなを入れると、あいうえお順に並びます。</p>':''}${l.map(({s})=>`<button class="row" data-s="${esc(s.id)}"><span>${esc(s.name)}<small>${machines().map(m=>{const r=ofSong(s.id,m);return r.length?`${esc(m)} 最高${f3(top(r).score)}（${r.length}回）`:''}).filter(Boolean).join('<br>')||`${ofSong(s.id).length}回`}</small></span></button>`).join('')}</div>`).join('')||'<p class="note">見つかりません。</p>';
+}
+$('lopen').onclick=()=>{$('lq').value='';drawSongs();$('ldlg').showModal();$('ldlg').scrollTop=0;$('lclose').focus()};$('lclose').onclick=()=>shut($('ldlg'));
+$('lq').oninput=drawSongs;$('lq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('lq').blur()};
+$('jump').onclick=e=>{const b=e.target.closest('[data-j]');if(b)$('grp'+b.dataset.j).scrollIntoView({behavior:still()?'auto':'smooth'})};
+$('slist').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const g=S.songs.find(x=>x.id===b.dataset.s);
+  if(!yomi(g)){editOf(g);return}
+  shut($('ldlg'),()=>{cur=g.id;if(view!=='*'&&!ofSong(cur,view).length){view=ofSong(cur).at(-1).m||'*';keep('karaoke-view',view)}render();$('song').closest('section').scrollIntoView({behavior:still()?'auto':'smooth'})})};
+// 変換する前のひらがなを覚えておき、新しい曲のよみがなを推測する
+let typed=[],lastKana='';
+$('q').addEventListener('compositionupdate',e=>{if(/^[\u3041-\u3096ー]+$/.test(e.data))lastKana=e.data});
+$('q').addEventListener('compositionend',e=>{if(/\p{Script=Han}/u.test(e.data)&&lastKana)typed.push([e.data,lastKana]);lastKana=''});
+const guess=n=>{let t=n;typed.forEach(([a,b])=>t=t.replace(a,b));return/\p{Script=Han}/u.test(t)?'':norm(t)};
 $('more').onclick=()=>{shown+=30;drawHist()};
 $('song').onclick=()=>pickSong(recent().filter(s=>V().some(r=>r.song===s.id)),cur,view,id=>{cur=id;drawSong()});
-$('toast').lastElementChild.onclick=()=>{const u=undoData;if(u&&commit(u)){if($('dlg').open)drawList();if($('mdlg').open)drawMenu();toast('元に戻しました。')}};
+$('toast').lastElementChild.onclick=()=>{const u=undoData;if(u&&commit(u)){$('cong').hidden=true;refresh();if($('dlg').open)drawList();if($('mdlg').open)drawMenu();toast('元に戻しました。')}};
 
 // 自己最高点を更新したときの演出。タップでも閉じる
 let recTimer=0,recThen=null;
@@ -556,21 +638,21 @@ $('rec').onclick=endRec;
 const trim=n=>String(+n.toFixed(3));
 function ev(g){
   const a=S.recs.filter(r=>(!g.song||r.song===g.song)&&(g.m==='*'||r.m===g.m)).sort(asc);
-  return{now:top(a)?.score??null,done:a.find(r=>r.score>=g.target)?.date||null};
+  return{now:top(a)?.score??null,done:a.find(r=>g.beat?r.score>g.target:r.score>=g.target)?.date||null};
 }
 const doneIds=()=>new Set(S.goals.filter(g=>ev(g).done).map(g=>g.id));
 const gMach=g=>g.m==='*'?'機種は問わない':g.m;
-const gTitle=g=>`${g.song?name(g.song):g.m==='*'?'どれか1曲':g.m}で${trim(g.target)}点`;
+const gTitle=g=>g.beat?`${g.song?name(g.song):g.m==='*'?'自己最高点':g.m}の記録を更新`:`${g.song?name(g.song):g.m==='*'?'どれか1曲':g.m}で${trim(g.target)}点`;
 const gSub=g=>g.song?gMach(g):'どの曲でもOK';
-const gLeft=(g,e)=>e.now==null?'まだ記録なし':`あと${f3(Math.max(.001,g.target-e.now))}点`;
+const gLeft=(g,e)=>g.beat?`${f3(g.target)}点超え`:e.now==null?'まだ記録なし':`あと${f3(Math.max(.001,g.target-e.now))}点`;
 const pct=(g,e)=>Math.max(0,Math.min(100,e.now==null?0:(e.now-g.base)/((g.target-g.base)||1)*100));
 const gNow=e=>e.now==null?'':`今の最高 ${f3(e.now)}点`;
 const lastPct={};
 function drawGoals(){
   $('goals').hidden=!S.recs.length;
   const all=S.goals.map(g=>({g,e:ev(g)})),act=all.filter(x=>!x.e.done),past=all.length-act.length;
-  $('glist').innerHTML=act.map(({g,e})=>`<button class="goal" data-g="${esc(g.id)}"><span><b>${esc(gTitle(g))}</b><em class="num">${gLeft(g,e)}</em></span><small>${esc(gSub(g))}${e.now!=null?'・'+gNow(e):''}</small><i><u style="width:${pct(g,e)}%"></u></i></button>`).join('')||'<p class="note">曲ごと、機種ごとに目標の点数を決めると、ここに「あと何点」が出ます。</p>';
-  act.forEach(({g,e})=>{const n=pct(g,e),o=lastPct[g.id]??0;lastPct[g.id]=n;if(o!==n&&!still())[...$('glist').children].find(x=>x.dataset.g===g.id)?.querySelector('u').animate([{width:o+'%'},{width:n+'%'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'})});
+  $('glist').innerHTML=act.map(({g,e})=>`<button class="goal" data-g="${esc(g.id)}"><span><b>${esc(gTitle(g))}</b><em class="num">${gLeft(g,e)}</em></span><small>${esc(gSub(g))}${g.beat?'・今の記録を超えたら達成':e.now!=null?'・'+gNow(e):''}</small>${g.beat?'':`<i><u style="width:${pct(g,e)}%"></u></i>`}</button>`).join('')||'<p class="note">目標の点数や「記録を更新する」を決めると、ここに出ます。</p>';
+  act.forEach(({g,e})=>{const n=pct(g,e),o=lastPct[g.id]??0;lastPct[g.id]=n;if(o!==n&&!still())[...$('glist').children].find(x=>x.dataset.g===g.id)?.querySelector('u')?.animate([{width:o+'%'},{width:n+'%'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'})});
   $('gpast').hidden=!past;$('gpast').textContent=`達成した目標（${past}）`;
 }
 let G=null,gEdit=null,gSong=true; // gSong=曲の目標か、機種の目標か
@@ -579,14 +661,21 @@ function openGoal(g,song){
   G=g?{...g}:{id:uid(),song:song||cur||recent()[0]?.id||'',m,target:0,base:0};gSong=!!G.song;
   $('gh').textContent=g?'目標の編集':'目標を立てる';$('gsave').textContent=g?'変更を保存':'この目標にする';$('gdel').hidden=!g;
   if(!G.song)G.song=cur||recent()[0]?.id||'';
-  $('gt').value=g?trim(g.target):'';drawG();$('gdlg').showModal();$('gdlg').scrollTop=0;$('gclose').focus();
+  $('gt').value=g&&!g.beat?trim(g.target):'';drawG();$('gdlg').showModal();$('gdlg').scrollTop=0;$('gclose').focus();
 }
 function drawG(){
   seg($('gtype'),[['song','曲の目標'],['m','機種の目標']],gSong?'song':'m');
   seg($('gm'),[...machines(),...(gEdit?.m==='*'?['*']:[])].map(m=>[m,m==='*'?'問わない':m]),G.m);
-  $('gsl').hidden=!gSong;$('gsong').innerHTML=`<span>${esc(name(G.song))}${badge(G.song,G.m)}</span>`;gCheck();
+  $('gsl').hidden=!gSong;seg($('gkind'),[['score','点数を決める'],['beat','記録を更新する']],G.beat?'beat':'score');$('gtl').hidden=!!G.beat;$('gsong').innerHTML=`<span>${esc(name(G.song))}${badge(G.song,G.m)}</span>`;gCheck();
 }
 function gCheck(){
+  if(G.beat){
+    // 編集で相手（曲・機種）を変えていなければ、立てたときの記録をそのまま基準にする
+    const g={...G,song:gSong?G.song:''},same=gEdit?.beat&&gEdit.song===g.song&&gEdit.m===g.m,b=ev({...g,target:1e9}).now,t=same?gEdit.target:b;
+    $('ghint').classList.toggle('bad',t==null);$('gsave').disabled=t==null;
+    $('ghint').textContent=t==null?'まだ記録がないので、1回歌ってから立ててください。':`今の記録 ${f3(t)}点を超えたら達成です。`;
+    return t==null?null:{...g,target:t,base:t};
+  }
   const v=$('gt').value.trim(),t=parse(v),g={...G,song:gSong?G.song:'',target:t||0},e=ev({...g,target:t||1e9});
   const nowT=gNow(e)||'まだ記録がありません';let msg=nowT,ok=false;
   if(v&&!t)msg='0〜100点、小数第3位までで入力してください';
@@ -596,7 +685,7 @@ function gCheck(){
   $('ghint').textContent=msg;$('ghint').classList.toggle('bad',!!v&&!ok);$('gsave').disabled=!ok;return ok?g:null;
 }
 const onSeg=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('[data-m]');if(b){f(b.dataset.m);drawG()}};
-onSeg('gtype',v=>gSong=v==='song');onSeg('gm',v=>G.m=v);
+onSeg('gtype',v=>gSong=v==='song');onSeg('gm',v=>G.m=v);onSeg('gkind',v=>{if(v==='beat')G.beat=true;else delete G.beat});
 $('gt').oninput=gCheck;$('gsong').onclick=()=>pickSong(recent(),G.song,G.m,id=>{G.song=id;drawG()});
 $('gadd').onclick=()=>openGoal();$('gclose').onclick=()=>shut($('gdlg'));$('pclose').onclick=()=>shut($('pdlg'));
 $('gform').onsubmit=e=>{e.preventDefault();const g=gCheck();if(!g)return;const p=S,N=copy(),i=N.goals.findIndex(x=>x.id===g.id);
@@ -618,18 +707,27 @@ function sparks(c,mode,on){
   const gold=['#ffd166','#ffb52e','#fff3c4','#e8930c'],sky=['#ff6259','#ffffff','#ff8f88','#d42a22','#ffd9d6','#ffe08a'];
   const bit=(o)=>({a:Math.random()*6,s:5+Math.random()*7,c:gold[Math.random()*4|0],...o});
   if(mode==='gold')for(let i=0;i<110;i++){const a=Math.random()*6.28,v=(.3+Math.random()*1.1)*h*.75;P.push(bit({x:w/2,y:h/2,u:Math.cos(a)*v,v:Math.sin(a)*v,d:1.8,wait:.45}))}
+  if(mode==='small')for(let i=0;i<46;i++){const l=i%2;P.push(bit({x:l?20:w-20,y:120,u:(l?1:-1)*(.1+Math.random()*.9)*w,v:-60-Math.random()*260,d:1.1,s:4+Math.random()*5,c:['#d42a22','#ff8f88','#ffd166','#b9b9c0'][i%4]}))}
   const go=t=>{
     if(c._t!==tok)return;if(!on()){x.clearRect(0,0,c.width,c.height);return}
     const dt=Math.min(.05,(t-last)/1000),e=(t-t0)/1000;last=t;x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);
     if(mode==='gold'){if(e>.9&&P.length<230)for(let i=0;i<2;i++)P.push(bit({x:Math.random()*w,y:-12,u:(Math.random()-.5)*60,v:120+Math.random()*120,d:.2}))}
-    else if(e>next){next=e+.45+Math.random()*.4;const bx=w*(.12+Math.random()*.76),by=h*(.1+Math.random()*.42),k=sky[Math.random()*6|0],R=Math.min(w,h)*(.5+Math.random()*.5);
+    else if(mode==='fire'&&e>next){next=e+.45+Math.random()*.4;const bx=w*(.12+Math.random()*.76),by=h*(.1+Math.random()*.42),k=sky[Math.random()*6|0],R=Math.min(w,h)*(.5+Math.random()*.5);
       for(let i=0;i<64;i++){const a=i/64*6.28,v=R*(i%2?1:.6)*(.9+Math.random()*.2);P.push({x:bx,y:by,u:Math.cos(a)*v,v:Math.sin(a)*v,c:i%2?k:'#fff3c4',l:1.5,d:2.2})}}
     P=P.filter(b=>{
-      if(b.wait>e)return true;const f=Math.exp(-b.d*dt);b.u*=f;b.v=b.v*f+(mode==='gold'?170:70)*dt;b.x+=b.u*dt;b.y+=b.v*dt;x.fillStyle=b.c;
+      if(b.wait>e)return true;const f=Math.exp(-b.d*dt);b.u*=f;b.v=b.v*f+(mode==='fire'?70:mode==='gold'?170:420)*dt;b.x+=b.u*dt;b.y+=b.v*dt;x.fillStyle=b.c;
       if(b.l!=null){b.l-=dt;if(b.l<=0)return false;x.globalAlpha=Math.min(1,b.l);x.beginPath();x.arc(b.x,b.y,2.3,0,7);x.fill();x.globalAlpha=1;return true}
       x.save();x.translate(b.x,b.y);x.rotate(b.a+e*3);x.scale(1,Math.cos(b.a+e*7));x.fillRect(-b.s/2,-b.s/3,b.s,b.s*.66);x.restore();return b.y<h+20});
     requestAnimationFrame(go)};
   requestAnimationFrame(go);
+}
+// 曲ごとの最高記録を更新したときの、小さなお祝い。操作のじゃまはしない
+let congTimer=0;
+function congrats(nm,m,old,n){
+  const c=$('cong');([...document.querySelectorAll('dialog[open]:not(.out)')].pop()||document.body).append(c);
+  $('ctext').textContent=`${nm}（${m}）\n${f3(old)} → ${f3(n)}点　+${f3(n-old)}`;$('ctext').style.whiteSpace='pre-line';
+  c.classList.remove('out');c.hidden=false;sparks(c.querySelector('canvas'),'small',()=>!c.hidden);
+  clearTimeout(congTimer);congTimer=setTimeout(()=>{c.classList.add('out');congTimer=setTimeout(()=>c.hidden=true,still()?0:240)},3200);
 }
 let goalTimer=0,goalThen=null,goalAt=0;
 function cheer(list,then){
@@ -693,14 +791,15 @@ function drawMenu(){
   $('lastbk').textContent=t?`最後に書き出した日: ${long(t)}`:'まだ書き出していません。';$('exp').disabled=!S.songs.length;
 }
 $('menu').onclick=()=>{drawMenu();$('mdlg').showModal()};$('mclose').onclick=()=>shut($('mdlg'));
-$('songs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;editSong=S.songs.find(s=>s.id===b.dataset.s);
-  const n=ofSong(editSong.id).length;$('sname').value=editSong.name;$('snote').textContent='登録済みの別の曲と同じ名前にすると、記録を1つにまとめます。';$('sdel').textContent=n?`この曲と${n}件の記録を削除`:'この曲を削除';$('sdlg').showModal()};
+$('songs').onclick=e=>{const b=e.target.closest('[data-s]');if(b)editOf(S.songs.find(s=>s.id===b.dataset.s))};
+function editOf(song){editSong=song;$('skana').value=song.kana||YOMI[norm(song.name)]||'';
+  const n=ofSong(editSong.id).length;$('sname').value=editSong.name;$('snote').textContent='登録済みの別の曲と同じ名前にすると、記録を1つにまとめます。';$('sdel').textContent=n?`この曲と${n}件の記録を削除`:'この曲を削除';$('sdlg').showModal()}
 $('sclose').onclick=()=>shut($('sdlg'));
 $('sform').onsubmit=e=>{e.preventDefault();const v=$('sname').value.trim();if(!v)return;
-  const p=S,N=copy(),same=N.songs.find(s=>s.id!==editSong.id&&norm(s.name)===norm(v));
-  if(same){N.recs.forEach(r=>{if(r.song===editSong.id)r.song=same.id});N.goals.forEach(g=>{if(g.song===editSong.id)g.song=same.id});N.songs=N.songs.filter(s=>s.id!==editSong.id);same.name=v}
-  else N.songs.find(s=>s.id===editSong.id).name=v;
-  if(commit(N)){shut($('sdlg'));drawMenu();toast(same?'同じ名前の曲とまとめました。':'曲名を直しました。',p)}};
+  const p=S,N=copy(),k=norm($('skana').value),same=N.songs.find(s=>s.id!==editSong.id&&norm(s.name)===norm(v));
+  if(same){N.recs.forEach(r=>{if(r.song===editSong.id)r.song=same.id});N.goals.forEach(g=>{if(g.song===editSong.id)g.song=same.id});N.songs=N.songs.filter(s=>s.id!==editSong.id);same.name=v;if(k)same.kana=k}
+  else{const x=N.songs.find(s=>s.id===editSong.id);x.name=v;if(k)x.kana=k;else delete x.kana}
+  if(commit(N)){shut($('sdlg'));drawMenu();toast(same?'同じ名前の曲とまとめました。':'曲を直しました。',p)}};
 $('sdel').onclick=()=>{const p=S,N=copy();N.songs=N.songs.filter(s=>s.id!==editSong.id);N.recs=N.recs.filter(r=>r.song!==editSong.id);N.goals=N.goals.filter(g=>g.song!==editSong.id);if(commit(N)){shut($('sdlg'));drawMenu();toast('曲を削除しました。',p)}};
 $('exp').onclick=async()=>{
   const f=new File([JSON.stringify({app:'karaoke',v:1,...S})],`karaoke-backup-${today()}.json`,{type:'application/json'});
@@ -739,7 +838,7 @@ $('file').onchange=async e=>{
     const u=new Uint8Array(await f.arrayBuffer());let t;
     try{t=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(_){t=new TextDecoder('shift_jis').decode(u)}
     const csv=!/^\s*\{/.test(t)&&fromCSV(t),o=clean(csv||JSON.parse(t)),p=S,N=copy(),map={},have=new Set(N.recs.map(r=>r.id));let n=0;
-    o.songs.forEach(s=>{const x=N.songs.find(t=>t.id===s.id)||N.songs.find(t=>norm(t.name)===norm(s.name));if(x)map[s.id]=x.id;else{N.songs.push(s);map[s.id]=s.id}});
+    o.songs.forEach(s=>{const x=N.songs.find(t=>t.id===s.id)||N.songs.find(t=>norm(t.name)===norm(s.name));if(x){map[s.id]=x.id;if(s.kana&&!x.kana)x.kana=s.kana}else{N.songs.push(s);map[s.id]=s.id}});
     o.recs.forEach(r=>{if(!have.has(r.id)){have.add(r.id);N.recs.push({...r,song:map[r.song]});n++}});
     o.goals.forEach(g=>{if(!N.goals.some(x=>x.id===g.id))N.goals.push({...g,song:g.song?map[g.song]:''})});
     if(commit(N)){drawMenu();toast((n?`${n}件の記録を読み込みました。`:'新しい記録はありませんでした。')+(csv?.bad?`読めない行が${csv.bad}件ありました。`:''),n?p:null)}
