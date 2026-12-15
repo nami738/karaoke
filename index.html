@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>カラオケ点数帳</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="カラオケ点数帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f5450">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0c1716);--ink:light-dark(#132422,#eaf3f1);--sub:light-dark(#5a6b69,#9db3b0);
+--line:light-dark(#dde5e3,#263937);--soft:light-dark(#eff4f3,#162625);--hero:#0f5450;
+--hi:light-dark(#0f6b65,#4fc4b8);--lo:light-dark(#c96a14,#f0993f);--btn:#f2a03d;--btnink:#2a1700;--bad:light-dark(#b3261e,#ff9b92)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.num{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lo);outline-offset:2px}
+h2{font-size:20px;line-height:1.3;margin:0 0 8px}
+.wrap{max-width:720px;margin:auto;padding-inline:max(20px,env(safe-area-inset-left))}
+header{background:var(--hero);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 32px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top h1{font-size:16px;margin:0}
+.top button{padding:0 14px;border-radius:22px;background:#ffffff1f;color:#fff}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft)}
+.seg button{flex:1 1 auto;min-height:42px;border-radius:10px;font-weight:600;font-size:15px;padding:4px 8px;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--hero);color:#fff}
+header .seg{background:#00000038;margin-top:16px}header .seg button{color:#cfe6e3}header .seg button[aria-pressed=true]{background:#fff;color:#0f5450}
+.lab{margin:24px 0 0;font-size:16px;color:#cfe6e3}
+#best{font-size:clamp(68px,24vw,136px);font-weight:700;line-height:1;margin:4px 0 12px;letter-spacing:-.03em;white-space:nowrap}
+#best small{font-size:.45em;letter-spacing:0}
+#best i{font:600 18px "Hiragino Sans",sans-serif;margin-left:8px;letter-spacing:0}
+#bsong{font-size:22px;font-weight:700;line-height:1.35;margin:0}
+#bdate{margin:2px 0 0;color:#cfe6e3}
+section{padding-top:36px}
+.note{color:var(--sub);margin:0;font-size:15px}
+.key{display:flex;gap:20px;color:var(--sub);font-size:15px;margin:0}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:7px}
+.chart{display:grid;grid-template-columns:36px minmax(0,1fr);margin-top:12px}
+.chart .sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chart svg{display:block}
+.chart text{font:13px ui-rounded,system-ui,sans-serif;fill:var(--sub)}
+.read{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:15px}
+.read b{font-size:17px}
+select,input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 14px;font-size:17px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+.sel{position:relative;margin-bottom:10px}.sel select{appearance:none;-webkit-appearance:none;padding-right:40px;font-weight:600;text-overflow:ellipsis}
+.sel::after{content:"";position:absolute;right:17px;top:21px;border:6px solid transparent;border-top:8px solid var(--sub);pointer-events:none}
+.day{margin:18px 0 2px;font-size:15px;font-weight:600;color:var(--sub)}
+.row{display:flex;width:100%;gap:14px;align-items:center;justify-content:space-between;text-align:left;padding:11px 0;border-bottom:1px solid var(--line);min-height:52px}
+.row .num{font-size:19px;font-weight:700;flex:none}
+.row small{display:block;color:var(--sub);font-size:14px;font-weight:400}
+.row .r{text-align:right;flex:none}
+.bar{position:fixed;inset:auto 0 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:2}
+.main{display:block;width:100%;max-width:680px;margin:auto;min-height:54px;border-radius:14px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:18px}
+.main:disabled{opacity:.4}
+.plain{width:100%;border-radius:14px;background:var(--soft);font-weight:600;min-height:50px;padding:8px 14px}
+.bad{color:var(--bad)}
+dialog{border:0;padding:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+.dh{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 20px 8px;max-width:720px;margin:auto}
+.dh h2{margin:0}.dh button{color:var(--hi);font-weight:600;flex:none;padding:0 4px}
+.db{max-width:720px;margin:auto;padding:8px 20px calc(40px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.db label{font-weight:600;display:grid;gap:6px;font-size:15px}
+#score{font-size:44px;font-weight:700;text-align:center;min-height:80px}
+#hint{min-height:1.6em;text-align:center;margin:-6px 0 0}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:12px}.pick b{font-size:22px;line-height:1.35}
+.pick button{color:var(--hi);font-weight:600;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two p{margin:0;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--sub)}
+.two b{display:block;font-size:22px;color:var(--ink)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:#132422;color:#fff;border:1px solid #47605d;border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;z-index:9;inset-block-start:auto}
+#toast button{color:#ffc27a;font-weight:700;flex:none;padding:0 10px}
+button{transition:transform .12s}button:active{transform:scale(.96)}.row:active{background:var(--soft)}
+dialog{overflow-x:hidden}
+dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:down .2s ease-in forwards}
+@keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}
+.fromR{animation:fr .24s cubic-bezier(.2,.8,.2,1)}.fromL{animation:fl .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes fr{from{transform:translateX(60px);opacity:0}}@keyframes fl{from{transform:translateX(-60px);opacity:0}}
+#toast{animation:tin .25s cubic-bezier(.2,.8,.2,1)}@keyframes tin{from{transform:translateY(24px);opacity:0}}
+.wait .ln,.wait circle{opacity:0}
+.pop circle{transform-box:fill-box;transform-origin:center;animation:pop .3s cubic-bezier(.3,1.6,.5,1) backwards}@keyframes pop{from{transform:scale(0)}}
+.new{animation:nw .5s ease-out}@keyframes nw{from{background:var(--btn);transform:translateY(-14px);opacity:0}}
+#rec{background:var(--hero);color:#fff;text-align:center;overflow:hidden}
+#rec[open]{display:grid;place-content:center;grid-template-columns:minmax(0,1fr);padding:24px;animation:rin .25s ease-out}#rec.out{animation:rout .2s ease-in forwards}
+@keyframes rin{from{opacity:0}}@keyframes rout{to{opacity:0}}
+#rec canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rec h2{font:800 clamp(34px,11vw,64px)/1 ui-rounded,system-ui,sans-serif;color:#ffbe6b;margin:0;animation:stamp .5s cubic-bezier(.2,1.5,.4,1)}@keyframes stamp{from{transform:scale(2.4) rotate(-8deg);opacity:0}}
+#rscore{font-size:clamp(60px,20vw,120px);font-weight:700;line-height:1.1;margin:18px 0 6px;letter-spacing:-.03em}#rscore small{font-size:.45em;letter-spacing:0}
+#rsongn{font-size:21px;font-weight:700;margin:0}#rdiff{margin:6px 0 0;color:#cfe6e3}
+#rec button{justify-self:center;margin-top:28px;padding:0 28px;border-radius:22px;background:#ffffff1f;color:#fff;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><h1>カラオケ点数帳</h1><button id="menu">曲とデータ</button></div>
+<div class="seg" id="view" role="group" aria-label="表示する機種" hidden></div>
+<p class="lab" id="blab">自己最高点</p>
+<p id="best" class="num"></p>
+<p id="bsong"></p><p id="bdate"></p>
+</div></header>
+
+<main class="wrap">
+<div id="filled" hidden>
+<section><h2>日ごとの最高点・最低点</h2>
+<p class="key"><span style="--c:var(--hi)">最高点</span><span style="--c:var(--lo)">最低点</span></p>
+<div class="chart" id="cday"></div><div class="read" id="rday" aria-live="polite"></div></section>
+<section><h2>曲ごとの点数の推移</h2>
+<div class="sel"><select id="song" aria-label="曲を選ぶ"></select></div>
+<p class="note" id="sinfo"></p>
+<div class="chart" id="csong"></div><div class="read" id="rsong" aria-live="polite"></div></section>
+<section><h2>これまでの記録</h2><p class="note">タップすると編集・削除できます。</p>
+<div id="hist"></div><button class="plain" id="more" style="margin-top:16px">さらに表示</button></section>
+</div>
+<section id="empty" hidden><h2>最初の1曲を記録しよう</h2>
+<p>下の「記録を追加」から曲名と点数を入れると、ここに点数のグラフが出ます。2回目からは、曲は選ぶだけです。</p>
+<button class="plain" id="imp0">持っている記録（CSV）を読み込む</button></section>
+</main>
+
+<div class="bar"><button class="main" id="add">記録を追加</button></div>
+
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button id="dclose">閉じる</button></div>
+<div class="db" id="s1">
+<div class="seg mach" role="group" aria-label="機種"></div>
+<input id="q" type="search" placeholder="曲名を検索、または新しい曲名を入力" aria-label="曲名" autocomplete="off" enterkeyhint="done">
+<button class="main" id="newsong" hidden></button>
+<div id="list"></div></div>
+<form class="db" id="s2" hidden novalidate>
+<div class="pick"><b id="pname"></b><button type="button" id="change">曲を変える</button></div>
+<div class="seg mach" role="group" aria-label="機種"></div>
+<div class="two"><p>この曲の最高点<b class="num" id="pbest"></b></p><p>前回<b class="num" id="plast"></b></p></div>
+<label for="score">点数</label>
+<input id="score" class="num" inputmode="decimal" autocomplete="off" placeholder="92.222" aria-describedby="hint">
+<p class="note" id="hint" aria-live="polite"></p>
+<label>日付<input id="date" type="date" required></label>
+<button class="main" id="save">保存</button>
+<button type="button" class="plain bad" id="del" hidden>この記録を削除</button>
+</form></dialog>
+
+<dialog id="mdlg" aria-labelledby="mt"><div class="dh"><h2 id="mt">曲とデータ</h2><button id="mclose">閉じる</button></div>
+<div class="db">
+<h2>バックアップ</h2>
+<p class="note">記録はこの端末の中だけに保存されています。機種変更やアプリの削除に備えて、ときどき書き出して「ファイル」などに保存してください。</p>
+<p class="note" id="lastbk"></p>
+<p class="note">CSVは、1行目に「記録日・曲名・点数・機種」の見出しがあるものを読み込めます。</p>
+<button class="plain" id="exp">バックアップを書き出す</button>
+<button class="plain" id="imp">バックアップやCSVを読み込む</button>
+<input type="file" id="file" accept=".json,.csv,application/json,text/csv" hidden>
+<h2 style="margin-top:20px">登録した曲</h2>
+<p class="note">曲名を直すと、過去の記録にも反映されます。</p>
+<div id="songs"></div></div></dialog>
+
+<dialog id="sdlg" aria-labelledby="st"><div class="dh"><h2 id="st">曲の編集</h2><button id="sclose">閉じる</button></div>
+<form class="db" id="sform"><label>曲名<input id="sname" autocomplete="off"></label>
+<p class="note" id="snote"></p>
+<button class="main">曲名を保存</button><button type="button" class="plain bad" id="sdel"></button></form></dialog>
+
+<dialog id="rec" aria-labelledby="rt"><canvas aria-hidden="true"></canvas><h2 id="rt">NEW RECORD</h2>
+<p id="rscore" class="num"></p><p id="rsongn"></p><p id="rdiff"></p><button id="rclose">閉じる</button></dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden>元に戻す</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id),KEY='karaoke-v1',BK='karaoke-backup-at';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s+/g,'');
+const f3=n=>n.toFixed(3);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const long=s=>{const[y,m,d]=s.split('-').map(Number);return`${y}年${m}月${d}日(${'日月火水木金土'[new Date(y,m-1,d).getDay()]})`};
+const okDate=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s))return false;const[y,m,d]=s.split('-').map(Number),t=new Date(y,m-1,d);return t.getMonth()===m-1&&t.getDate()===d};
+const okScore=n=>typeof n==='number'&&n>=0&&n<=100;
+
+// 保存データ: songs=[{id,name}], recs=[{id,song,score,date,at,m:機種}]
+function clean(o){
+  if(!o||!Array.isArray(o.songs)||!Array.isArray(o.recs))throw Error('format');
+  const songs=o.songs.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&s.name.trim()).map(s=>({id:s.id,name:s.name.trim()}));
+  const ids=new Set(songs.map(s=>s.id));
+  const recs=o.recs.filter(r=>r&&typeof r.id==='string'&&ids.has(r.song)&&okScore(r.score)&&okDate(String(r.date))).map(r=>({id:r.id,song:r.song,score:r.score,date:r.date,at:+r.at||0,m:typeof r.m==='string'?r.m.trim():''}));
+  return{songs,recs};
+}
+let S={songs:[],recs:[]},raw=null;
+try{raw=localStorage.getItem(KEY);if(raw)S=clean(JSON.parse(raw))}
+catch(e){try{if(raw)localStorage.setItem(KEY+'-broken-'+Date.now(),raw)}catch(_){}}
+const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+// view=表示中の機種（'*'はすべて）、mach=入力する機種。機種が違うと点数は比べられないので分けて扱う
+let view=load('karaoke-view'),mach=load('karaoke-mach')||'DAM';
+let shown=15,cur=null,editing=null,picked=null,editSong=null,timer=0,undoData=null;
+
+// 動き。端末の「視差効果を減らす」がオンなら、すぐ最後の状態にする
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const runs={};
+function anim(key,ms,f,done){
+  cancelAnimationFrame(runs[key]);
+  if(still()){f(1);done?.();return}
+  const t0=performance.now();
+  const go=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms));f(1-(1-k)**3);if(k<1)runs[key]=requestAnimationFrame(go);else done?.()};
+  f(0);runs[key]=requestAnimationFrame(go);
+}
+const big=(el,v,unit)=>{const[i,d]=f3(v).split('.');el.innerHTML=`${i}<small>.${d}</small>${unit}`};
+const opened=()=>document.querySelector('dialog[open]:not(.out)');
+let dirty=false;
+function shut(d,then){
+  if(!d.open||d.classList.contains('out'))return;
+  d.classList.add('out');
+  const end=()=>{
+    if(d.contains($('toast')))document.body.append($('toast'));
+    d.close();d.classList.remove('out');
+    if(dirty&&!opened()){dirty=false;render()}
+    then?.();
+  };
+  if(still())end();else setTimeout(end,190);
+}
+
+function toast(msg,undo){
+  const t=$('toast');undoData=undo||null;
+  // 開いているダイアログの中に置かないと、背面に隠れる
+  ([...document.querySelectorAll('dialog[open]:not(.out)')].pop()||document.body).append(t);
+  t.firstElementChild.textContent=msg;t.lastElementChild.hidden=!undo;t.hidden=false;
+  clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,undo?8000:3500);
+}
+// 変更を保存できたときだけ画面に反映する
+function commit(next){
+  try{localStorage.setItem(KEY,JSON.stringify(next))}
+  catch(e){toast('保存できませんでした。端末の空き容量やプライベートブラウズを確認してください。');return false}
+  S=next;if(opened())dirty=true;else render();return true;
+}
+const copy=()=>JSON.parse(JSON.stringify(S));
+const asc=(a,b)=>a.date<b.date?-1:a.date>b.date?1:a.at-b.at;
+const name=id=>S.songs.find(s=>s.id===id)?.name||'';
+const ofSong=(id,m='*')=>S.recs.filter(r=>r.song===id&&(m==='*'||r.m===m)).sort(asc);
+const V=()=>view==='*'?S.recs:S.recs.filter(r=>r.m===view);
+const machines=()=>[...new Set(['DAM','JOYSOUND',...S.recs.map(r=>r.m).filter(Boolean)])];
+const seg=(el,list,on)=>el.innerHTML=list.map(([v,t])=>`<button type="button" data-m="${esc(v)}" aria-pressed="${v===on}">${esc(t)}</button>`).join('');
+const drawMach=()=>document.querySelectorAll('.mach').forEach(e=>seg(e,machines().map(m=>[m,m]),mach));
+const tag=r=>view==='*'?`<small>${esc(r.m||'機種なし')}</small>`:'';
+const top=a=>a.reduce((b,r)=>!b||r.score>b.score?r:b,null);
+function recent(){
+  const last={};S.recs.forEach(r=>{if(!last[r.song]||asc(last[r.song],r)<0)last[r.song]=r});
+  return[...S.songs].sort((a,b)=>{const x=last[a.id],y=last[b.id];return x&&y?asc(y,x):x?-1:y?1:a.name.localeCompare(b.name,'ja')});
+}
+
+// なめらかだが、点を超えてふくらまない曲線
+function curve(p){
+  const n=p.length;if(n<2)return'';
+  const d=[],m=[];for(let i=0;i<n-1;i++)d[i]=(p[i+1][1]-p[i][1])/(p[i+1][0]-p[i][0]);
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]);
+  let s=`M${p[0]}`;for(let i=0;i<n-1;i++){const h=(p[i+1][0]-p[i][0])/3;s+=`C${p[i][0]+h},${p[i][1]+m[i]*h} ${p[i+1][0]-h},${p[i+1][1]-m[i+1]*h} ${p[i+1]}`}
+  return s;
+}
+// lines=[{c:色,v:[点数]}]、dates=横軸、say=選んだ点の説明
+function chart(box,read,lines,dates,say){
+  const W=box.clientWidth-36;if(W<=0)return;
+  const n=dates.length,all=lines.flatMap(l=>l.v),mn=Math.min(...all),mx=Math.max(...all);
+  const st=[.5,1,2,4,5,10,20,25].find(s=>Math.ceil((mx+s*.2)/s)-Math.floor((mn-s*.2)/s)<=5)||25;
+  const lo=Math.max(0,Math.floor((mn-st*.2)/st)*st),hi=Math.min(100,Math.ceil((mx+st*.2)/st)*st);
+  const w=Math.max(W,(n-1)*46+52),H=250,y0=14,y1=200,x=i=>n<2?w/2:26+i*(w-52)/(n-1),y=v=>y1-(v-lo)/((hi-lo)||1)*(y1-y0);
+  const ticks=[];for(let t=lo;t<hi-1e-9;t+=st)ticks.push(t);ticks.push(hi);
+  const ax=ticks.map(t=>`<text x="30" y="${y(t)+4}" text-anchor="end">${+t.toFixed(1)}</text>`).join('');
+  const grid=ticks.map(t=>`<line x1="0" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/>`).join('');
+  const labs=dates.map((d,i)=>{const[a,m,e]=d.split('-');return`<text x="${x(i)}" y="222" text-anchor="middle">${+m}/${+e}</text>`+(!i||dates[i-1].slice(0,4)!==a?`<text x="${x(i)}" y="241" text-anchor="middle">${a}年</text>`:'')}).join('');
+  const body=lines.map(l=>{const p=l.v.map((v,i)=>[x(i),y(v)]);return`<path class="ln" clip-path="url(#${box.id}-c)" d="${curve(p)}" fill="none" stroke="${l.c}" stroke-width="3"/>`+p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="5.5" fill="${l.c}"/>`).join('')}).join('');
+  const half=n<2?w/2:(w-52)/(n-1)/2;
+  box.innerHTML=`<svg width="36" height="${H}" aria-hidden="true">${ax}</svg><div class="sc"><svg width="${w}" height="${H}" role="img" aria-label="点数のグラフ"><clipPath id="${box.id}-c"><rect x="-10" y="0" width="${w+20}" height="${H}"/></clipPath>${grid}<line class="cur" y1="${y0}" y2="${y1}" stroke="var(--sub)" stroke-dasharray="3 4"/>${labs}${body}${dates.map((d,i)=>`<rect data-i="${i}" x="${x(i)-half}" width="${half*2}" y="0" height="${H}" fill="transparent"/>`).join('')}</svg></div>`;
+  const sc=box.querySelector('.sc'),c=box.querySelector('.cur');sc.scrollLeft=w;
+  const pick=i=>{c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));read.innerHTML=say(i)};
+  sc.onclick=e=>{const i=e.target.dataset?.i;if(i!=null)pick(+i)};pick(n-1);
+  const P=lines.map(l=>l.v.map((v,i)=>[x(i),y(v)])),old=box._y;box._y=P.map(p=>p.map(q=>q[1]));
+  if(!box._on){ // 初めて画面に入ったときに線を引く
+    if(still())box._on=true;
+    else{box.classList.add('wait');box._play=()=>{
+      box._on=true;box.classList.remove('wait');box.classList.add('pop');
+      const s0=sc.scrollLeft,r=box.querySelector('clipPath rect');
+      box.querySelectorAll('circle').forEach(e=>e.style.animationDelay=Math.max(0,(e.getAttribute('cx')-s0)/W*650)+'ms');
+      anim(box.id,900,k=>r.setAttribute('width',k<1?s0+10+W*k:w+20));
+      setTimeout(()=>box.classList.remove('pop'),1300);
+    };io.observe(box)}
+    return;
+  }
+  if(!old||quiet)return;
+  // 前の形から新しい形へ変形する
+  const paths=box.querySelectorAll('.ln'),dots=box.querySelectorAll('circle');
+  const from=P.map((p,l)=>p.map((q,i)=>{const o=old[l],f=(n<2?1:i/(n-1))*(o.length-1),a=Math.floor(f),b=Math.min(a+1,o.length-1);return o[a]+(o[b]-o[a])*(f-a)}));
+  anim(box.id,420,k=>P.forEach((p,l)=>{
+    const q=p.map((e,i)=>[e[0],from[l][i]+(e[1]-from[l][i])*k]);
+    paths[l].setAttribute('d',curve(q));q.forEach((e,i)=>dots[l*n+i].setAttribute('cy',e[1]));
+  }));
+}
+let quiet=false;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);e.target._play?.()}}),{threshold:.35});
+
+function drawDay(){
+  const by={};V().forEach(r=>(by[r.date]??=[]).push(r));
+  const ds=Object.keys(by).sort(),hi=ds.map(d=>top(by[d])),lo=ds.map(d=>by[d].reduce((a,r)=>r.score<a.score?r:a));
+  chart($('cday'),$('rday'),[{c:'var(--hi)',v:hi.map(r=>r.score)},{c:'var(--lo)',v:lo.map(r=>r.score)}],ds,i=>
+    `${long(ds[i])}・${by[ds[i]].length}曲<br>最高 <b class="num">${f3(hi[i].score)}</b> ${esc(name(hi[i].song))}${view==='*'?` (${esc(hi[i].m||'機種なし')})`:''}`+(by[ds[i]].length>1?`<br>最低 <b class="num">${f3(lo[i].score)}</b> ${esc(name(lo[i].song))}${view==='*'?` (${esc(lo[i].m||'機種なし')})`:''}`:''));
+}
+function drawSong(){
+  const a=ofSong(cur,view);if(!a.length)return;
+  $('sinfo').textContent=`最高 ${f3(top(a).score)}点・${a.length}回`;
+  chart($('csong'),$('rsong'),[{c:'var(--hi)',v:a.map(r=>r.score)}],a.map(r=>r.date),i=>{
+    const q=a.slice(0,i).filter(r=>r.m===a[i].m).at(-1),d=q?Math.round((a[i].score-q.score)*1000)/1000:null;
+    return`${long(a[i].date)}${view==='*'?`・${esc(a[i].m||'機種なし')}`:''}<br><b class="num">${f3(a[i].score)}点</b>`+(d==null?'':`　前回${view==='*'?'（同じ機種）':''}比 ${d>0?'+':d<0?'−':'±'}${f3(Math.abs(d))}点`)});
+}
+let bestNow=0,drawn=null;
+function render(){
+  if(view==null||(view!=='*'&&!machines().includes(view)))view=[...S.recs].sort(asc).at(-1)?.m||null;
+  const vs=V(),has=vs.length>0,b=top([...vs].sort(asc));
+  $('filled').hidden=!has;$('empty').hidden=S.recs.length>0;$('view').hidden=!S.recs.length;
+  seg($('view'),[...machines().map(m=>[m,m]),['*','すべて']],view);
+  $('blab').textContent=view&&view!=='*'?`${view}の自己最高点`:'自己最高点';
+  if(b){if(b.score!==bestNow){const a=bestNow;bestNow=b.score;anim('best',a?600:1000,k=>big($('best'),a+(b.score-a)*k,'<i>点</i>'))}$('bsong').textContent=name(b.song);$('bdate').textContent=long(b.date)+(view==='*'&&b.m?'・'+b.m:'')}
+  else{bestNow=0;cancelAnimationFrame(runs.best);$('best').innerHTML='--<small>.---</small><i>点</i>';$('bsong').textContent=S.recs.length?`${view}の記録はまだありません`:'まだ記録がありません';$('bdate').textContent=''}
+  if(!has)return;
+  const ss=recent().filter(s=>vs.some(r=>r.song===s.id));
+  if(!ss.some(s=>s.id===cur))cur=ss[0].id;
+  $('song').innerHTML=ss.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('song').value=cur;
+  drawDay();drawSong();
+  const ids=new Set(S.recs.map(r=>r.id)),gone=drawn?[...$('hist').querySelectorAll('[data-r]')].filter(e=>!ids.has(e.dataset.r)):[];
+  if(!gone.length||gone.length>12||still())return drawHist();
+  gone.forEach(e=>{e.style.overflow='hidden';e.style.minHeight=0;e.animate([{height:e.offsetHeight+'px',opacity:1},{height:0,paddingBlock:0,opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'})});
+  setTimeout(drawHist,250);
+}
+function drawHist(){
+  const a=[...V()].sort((x,y)=>asc(y,x)),ds=[...new Set(a.map(r=>r.date))];
+  $('hist').innerHTML=ds.slice(0,shown).map(d=>`<p class="day">${long(d)}</p>`+a.filter(r=>r.date===d).map(r=>`<button class="row" data-r="${esc(r.id)}"><span>${esc(name(r.song))}${tag(r)}</span><span class="num">${f3(r.score)}</span></button>`).join('')).join('');
+  $('more').hidden=ds.length<=shown;
+  if(drawn){const n=a.filter(r=>!drawn.has(r.id));if(n.length<=12)n.forEach(r=>$('hist').querySelector(`[data-r="${CSS.escape(r.id)}"]`)?.classList.add('new'))}
+  drawn=new Set(S.recs.map(r=>r.id));
+}
+
+// 記録の追加・編集
+function step(n,dir){const el=$('s'+n);el.classList.remove('fromR','fromL');if(dir){void el.offsetWidth;el.classList.add(dir)}$('s1').hidden=n!==1;$('s2').hidden=n!==2;$('dt').textContent=n===1?'曲を選ぶ':editing?'記録を編集':'点数を入力';$('dlg').scrollTop=0}
+function drawList(){
+  const t=$('q').value.trim(),k=norm(t),all=recent(),hit=all.filter(s=>norm(s.name).includes(k));
+  $('newsong').hidden=!t||all.some(s=>norm(s.name)===k);$('newsong').textContent=`「${t}」を新しい曲として追加`;
+  $('list').innerHTML=hit.map(s=>{const a=ofSong(s.id,mach);return`<button class="row" data-s="${esc(s.id)}"><span>${esc(s.name)}</span><span class="r">${a.length?`<span class="num">${f3(top(a).score)}</span><small>${esc(mach)}の最高点</small>`:`<small>${esc(mach)}は記録なし</small>`}</span></button>`}).join('')||(t?'':'<p class="note">登録した曲はまだありません。上の欄に曲名を入れてください。</p>');
+}
+function openAdd(){editing=null;picked=null;$('q').value='';$('date').value=today();mach=load('karaoke-mach')||mach||'DAM';drawMach();drawList();step(1);$('dlg').showModal();$('dclose').focus()}
+function choose(p){
+  picked=p;$('pname').textContent=p.name;
+  stats();
+  $('del').hidden=!editing;$('score').value=editing?f3(editing.score):'';hint();step(2,$('dlg').open?'fromR':'');
+  if(!editing)$('score').focus();
+}
+function stats(){
+  const a=picked?.id?ofSong(picked.id,mach).filter(r=>r.id!==editing?.id):[];
+  $('pbest').textContent=a.length?f3(top(a).score):'なし';$('plast').textContent=a.length?f3(a.at(-1).score):'なし';
+}
+document.querySelectorAll('.mach').forEach(e=>e.onclick=v=>{const b=v.target.closest('[data-m]');if(!b)return;mach=b.dataset.m;if(!editing)keep('karaoke-mach',mach);drawMach();drawList();stats()});
+$('view').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;view=b.dataset.m;keep('karaoke-view',view);shown=15;render()};
+// 「92222」のように小数点なしで打っても 92.222 と読む
+function parse(v){
+  let t=v.normalize('NFKC').trim().replace(/[,、。]/g,'.');
+  if(/^\d{3,6}$/.test(t)&&+t>100)t=t.startsWith('100')&&t.length>=4?'100.'+t.slice(3):t.slice(0,2)+'.'+t.slice(2);
+  return/^\d{1,3}(\.\d{0,3})?$/.test(t)&&+t<=100?+t:null;
+}
+function hint(){
+  const v=$('score').value,n=parse(v);$('save').disabled=n==null;
+  $('hint').classList.toggle('bad',!!v.trim()&&n==null);
+  $('hint').textContent=!v.trim()?'小数点は省略できます（92222 → 92.222）':n==null?'0〜100点、小数第3位までで入力してください':`${f3(n)}点で保存します`;
+}
+$('add').onclick=openAdd;$('dclose').onclick=()=>shut($('dlg'));
+$('q').oninput=drawList;
+const addNew=()=>choose({id:null,name:$('q').value.trim()});
+$('newsong').onclick=addNew;
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('q').blur()}};
+$('list').onclick=e=>{const b=e.target.closest('[data-s]');if(b)choose(S.songs.find(s=>s.id===b.dataset.s))};
+$('change').onclick=()=>{$('q').value='';drawList();step(1,'fromL')};
+$('score').oninput=hint;
+$('s2').onsubmit=e=>{
+  e.preventDefault();const n=parse($('score').value),d=$('date').value;if(n==null)return;
+  if(!okDate(d)){toast('日付を入れてください。');return}
+  if(!mach){toast('機種を選んでください。');return}
+  const N=copy(),old=top(S.recs.filter(r=>r.m===mach));let id=picked.id;
+  if(!id){id=uid();N.songs.push({id,name:picked.name})}
+  const ed=editing;
+  if(ed)Object.assign(N.recs.find(r=>r.id===ed.id),{song:id,score:n,date:d,m:mach});
+  else N.recs.push({id:uid(),song:id,score:n,date:d,at:Date.now(),m:mach});
+  const prev=S;cur=id;if(!commit(N))return;
+  if(view!=='*'&&view!==mach){view=mach;keep('karaoke-view',view)}
+  if(ed){shut($('dlg'));toast('記録を直しました。',prev);return}
+  document.activeElement?.blur();$('q').value='';drawList();step(1,'fromL');
+  const say=()=>toast(`${picked.name} ${f3(n)}点を保存しました。`,prev);
+  if(old&&n>old.score)celebrate(`${picked.name}（${mach}）`,n,old.score,say);else say();
+};
+$('del').onclick=()=>{const p=S,N=copy();N.recs=N.recs.filter(r=>r.id!==editing.id);if(commit(N)){shut($('dlg'));toast('記録を削除しました。',p)}};
+$('hist').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;editing=S.recs.find(r=>r.id===b.dataset.r);$('date').value=editing.date;mach=editing.m;drawMach();choose(S.songs.find(s=>s.id===editing.song));$('dlg').showModal()};
+$('more').onclick=()=>{shown+=30;drawHist()};
+$('song').onchange=e=>{cur=e.target.value;drawSong()};
+$('toast').lastElementChild.onclick=()=>{const u=undoData;if(u&&commit(u)){if($('dlg').open)drawList();if($('mdlg').open)drawMenu();toast('元に戻しました。')}};
+
+// 自己最高点を更新したときの演出。タップでも閉じる
+let recTimer=0,recThen=null;
+function celebrate(nm,n,old,then){
+  const d=$('rec'),c=d.querySelector('canvas');recThen=then;$('toast').hidden=true;
+  $('rsongn').textContent=nm;$('rdiff').textContent=`これまでの最高点より +${f3(n-old)}点`;
+  d.showModal();anim('rscore',900,k=>big($('rscore'),old+(n-old)*k,''));
+  if(!still()){
+    const w=d.clientWidth,h=d.clientHeight,r=Math.min(2,devicePixelRatio||1),g=c.getContext('2d');c.width=w*r;c.height=h*r;
+    const col=['#f2a03d','#ffffff','#4fc4b8','#ff7a6b','#ffe08a'];
+    const bits=Array.from({length:130},(_,i)=>({x:i%2?-10:w+10,y:h*.62,u:(i%2?1:-1)*(.15+Math.random()*.95)*w,v:-(.7+Math.random()*.9)*h,a:Math.random()*6,s:5+Math.random()*7,c:col[i%5]}));
+    const t0=performance.now();
+    const go=t=>{const e=Math.max(0,(t-t0)/1000);g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+      bits.forEach(b=>{const x=b.x+b.u*(1-Math.exp(-1.6*e))/1.2,y=b.y+b.v*e*.95+h*.55*e*e;g.save();g.translate(x,y);g.rotate(b.a+e*5);g.scale(1,Math.cos(b.a+e*8));g.fillStyle=b.c;g.fillRect(-b.s/2,-b.s/3,b.s,b.s*.66);g.restore()});
+      if(d.open&&e<4)requestAnimationFrame(go);else g.clearRect(0,0,w,h)};
+    requestAnimationFrame(go);
+  }
+  clearTimeout(recTimer);recTimer=setTimeout(endRec,3600);
+}
+function endRec(){clearTimeout(recTimer);const t=recThen;recThen=null;shut($('rec'),t)}
+$('rec').onclick=endRec;
+
+// 曲の管理とバックアップ
+function drawMenu(){
+  $('songs').innerHTML=recent().map(s=>`<button class="row" data-s="${esc(s.id)}"><span>${esc(s.name)}</span><small>${ofSong(s.id).length}回</small></button>`).join('')||'<p class="note">まだありません。</p>';
+  let t=null;try{t=localStorage.getItem(BK)}catch(e){}
+  $('lastbk').textContent=t?`最後に書き出した日: ${long(t)}`:'まだ書き出していません。';$('exp').disabled=!S.songs.length;
+}
+$('menu').onclick=()=>{drawMenu();$('mdlg').showModal()};$('mclose').onclick=()=>shut($('mdlg'));
+$('songs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;editSong=S.songs.find(s=>s.id===b.dataset.s);
+  const n=ofSong(editSong.id).length;$('sname').value=editSong.name;$('snote').textContent='登録済みの別の曲と同じ名前にすると、記録を1つにまとめます。';$('sdel').textContent=n?`この曲と${n}件の記録を削除`:'この曲を削除';$('sdlg').showModal()};
+$('sclose').onclick=()=>shut($('sdlg'));
+$('sform').onsubmit=e=>{e.preventDefault();const v=$('sname').value.trim();if(!v)return;
+  const p=S,N=copy(),same=N.songs.find(s=>s.id!==editSong.id&&norm(s.name)===norm(v));
+  if(same){N.recs.forEach(r=>{if(r.song===editSong.id)r.song=same.id});N.songs=N.songs.filter(s=>s.id!==editSong.id);same.name=v}
+  else N.songs.find(s=>s.id===editSong.id).name=v;
+  if(commit(N)){shut($('sdlg'));drawMenu();toast(same?'同じ名前の曲とまとめました。':'曲名を直しました。',p)}};
+$('sdel').onclick=()=>{const p=S,N=copy();N.songs=N.songs.filter(s=>s.id!==editSong.id);N.recs=N.recs.filter(r=>r.song!==editSong.id);if(commit(N)){shut($('sdlg'));drawMenu();toast('曲を削除しました。',p)}};
+$('exp').onclick=async()=>{
+  const f=new File([JSON.stringify({app:'karaoke',v:1,...S})],`karaoke-backup-${today()}.json`,{type:'application/json'});
+  try{
+    if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    try{localStorage.setItem(BK,today())}catch(e){}drawMenu();
+  }catch(e){if(e.name!=='AbortError')toast('書き出せませんでした。もう一度試してください。')}
+};
+$('imp').onclick=$('imp0').onclick=()=>$('file').click();
+// CSV（記録日,曲名,点数,機種）をバックアップと同じ形にする
+function fromCSV(t){
+  const rows=[];let row=[''],q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){row[row.length-1]+='"';i++}else q=false}else row[row.length-1]+=c}
+    else if(c==='"')q=true;else if(c===',')row.push('');else if(c==='\n'){rows.push(row);row=['']}else if(c!=='\r')row[row.length-1]+=c}
+  rows.push(row);
+  const h=rows.shift().map(x=>x.trim()),at=(...n)=>h.findIndex(x=>n.includes(x)),D=at('記録日','日付'),N=at('曲名'),P=at('点数','得点'),M=at('機種');
+  if(D<0||N<0||P<0)throw Error('header');
+  const songs=[],recs=[],cnt={};let bad=0;
+  rows.forEach((r,i)=>{
+    if(!r.some(x=>x.trim()))return;
+    const nm=(r[N]||'').trim(),sc=parse(r[P]||''),x=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec((r[D]||'').trim()),d=x?`${x[1]}-${pad(x[2])}-${pad(x[3])}`:'',m=M<0?'':(r[M]||'').trim();
+    if(!nm||sc==null||!okDate(d)){bad++;return}
+    let g=songs.find(s=>norm(s.name)===norm(nm));if(!g){g={id:uid(),name:nm};songs.push(g)}
+    // 同じCSVを2回読み込んでも、記録が二重にならないようにする
+    const k=[d,norm(nm),sc,m].join('|');cnt[k]=(cnt[k]||0)+1;
+    if(S.recs.filter(r=>[r.date,norm(name(r.song)),r.score,r.m].join('|')===k).length>=cnt[k])return;
+    recs.push({id:uid(),song:g.id,score:sc,date:d,at:i,m});
+  });
+  return{songs,recs,bad};
+}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const u=new Uint8Array(await f.arrayBuffer());let t;
+    try{t=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(_){t=new TextDecoder('shift_jis').decode(u)}
+    const csv=!/^\s*\{/.test(t)&&fromCSV(t),o=clean(csv||JSON.parse(t)),p=S,N=copy(),map={},have=new Set(N.recs.map(r=>r.id));let n=0;
+    o.songs.forEach(s=>{const x=N.songs.find(t=>t.id===s.id)||N.songs.find(t=>norm(t.name)===norm(s.name));if(x)map[s.id]=x.id;else{N.songs.push(s);map[s.id]=s.id}});
+    o.recs.forEach(r=>{if(!have.has(r.id)){have.add(r.id);N.recs.push({...r,song:map[r.song]});n++}});
+    if(commit(N)){drawMenu();toast((n?`${n}件の記録を読み込みました。`:'新しい記録はありませんでした。')+(csv?.bad?`読めない行が${csv.bad}件ありました。`:''),n?p:null)}
+  }catch(err){toast('このファイルは読み込めませんでした。バックアップか、見出しのあるCSVを選んでください。')}
+};
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('cancel',e=>{e.preventDefault();d.id==='rec'?endRec():shut(d)}));
+let lastW=document.body.clientWidth;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==lastW){lastW=w;if(V().length){quiet=true;drawDay();drawSong();quiet=false}}});
+render();ro.observe(document.body);
+navigator.storage?.persist?.().catch(()=>{});
+if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
