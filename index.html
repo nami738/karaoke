@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="カラオケ点数帳">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f5450">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon2.png">
+<link rel="icon" href="icon2.png">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0c1716);--ink:light-dark(#132422,#eaf3f1);--sub:light-dark(#5a6b69,#9db3b0);
@@ -54,6 +54,11 @@ select,input{width:100%;min-height:50px;border:1.5px solid var(--line);border-ra
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
 .sel{position:relative;margin-bottom:10px}.sel select{appearance:none;-webkit-appearance:none;padding-right:40px;font-weight:600;text-overflow:ellipsis}
 .sel::after{content:"";position:absolute;right:17px;top:21px;border:6px solid transparent;border-top:8px solid var(--sub);pointer-events:none}
+.pk{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 40px 8px 14px;font-size:17px;font-weight:600;text-align:left}
+.up{display:inline-block;background:var(--btn);color:var(--btnink);border-radius:9px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap;margin-left:8px;vertical-align:2px}
+.row[aria-current=true]{color:var(--hi);font-weight:700}
+#rlist .row{justify-content:flex-start}#rlist .row>.no{width:28px;text-align:center;color:var(--sub);font-size:18px}#rlist .row>.t{flex:1}
+#rlist .row:nth-child(-n+3)>.no{color:var(--lo);font-size:26px}
 .day{margin:18px 0 2px;font-size:15px;font-weight:600;color:var(--sub)}
 .row{display:flex;width:100%;gap:14px;align-items:center;justify-content:space-between;text-align:left;padding:11px 0;border-bottom:1px solid var(--line);min-height:52px}
 .row .num{font-size:19px;font-weight:700;flex:none}
@@ -96,6 +101,39 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 #rscore{font-size:clamp(60px,20vw,120px);font-weight:700;line-height:1.1;margin:18px 0 6px;letter-spacing:-.03em}#rscore small{font-size:.45em;letter-spacing:0}
 #rsongn{font-size:21px;font-weight:700;margin:0}#rdiff{margin:6px 0 0;color:#cfe6e3}
 #rec button{justify-self:center;margin-top:28px;padding:0 28px;border-radius:22px;background:#ffffff1f;color:#fff;font-weight:600}
+.goal{display:block;width:100%;text-align:left;padding:12px 0 14px;border-bottom:1px solid var(--line)}
+.goal span{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.goal b{font-size:17px;line-height:1.4}.goal em{font-style:normal;font-weight:700;font-size:18px;flex:none;color:var(--lo)}
+.goal small{display:block;color:var(--sub);font-size:14px}
+.goal i{display:block;height:10px;border-radius:5px;background:var(--soft);margin-top:8px;overflow:hidden}.goal i u{display:block;height:100%;border-radius:5px;background:var(--btn)}
+.gbtn{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.gbtn button{flex:1 1 140px;width:auto}
+.f{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.f>span{font-weight:600;font-size:15px}.f .seg button{font-size:14px;padding:4px}
+#gt{font-size:34px;font-weight:700;text-align:center;min-height:66px}
+#goal{background:#0a0703;color:#fff;text-align:center;overflow:hidden}
+#goal[open]{display:grid;place-content:center;grid-template-columns:minmax(0,1fr);padding:24px;animation:rin .35s ease-out}#goal.out,#year.out{animation:rout .25s ease-in forwards}
+#goal canvas,#year canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#goal>*{position:relative}#goal canvas,#goal .rays,#goal .flash{position:absolute}
+.rays{left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(#ffc24a55 0 7deg,#0000 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 4%,#0000 52%);mask:radial-gradient(circle,#000 4%,#0000 52%);animation:spin 40s linear infinite,bloom .9s .25s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes spin{to{rotate:360deg}}@keyframes bloom{from{transform:scale(0);opacity:0}}
+.flash{left:50%;top:50%;width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;border-radius:50%;background:radial-gradient(circle,#fff,#ffd97a 35%,#ffc24a00 70%);opacity:0;animation:flash 1.1s .25s ease-out}
+@keyframes flash{0%{transform:scale(0);opacity:1}60%{opacity:.9}100%{transform:scale(3);opacity:0}}
+#goal h2{font-size:clamp(46px,15.5vw,104px);font-weight:800;line-height:1.15;margin:0;white-space:nowrap;background:linear-gradient(100deg,#ffd166 0 35%,#fffbe6 48%,#ffb52e 60% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:stamp .6s .45s cubic-bezier(.2,1.5,.4,1) backwards,shine 2.6s 1s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:-60% 0}}
+#gname{font-size:22px;font-weight:700;line-height:1.4;margin:22px 0 0;animation:late .5s 1s ease-out backwards}#gsub{margin:6px 0 0;color:#ffe3a3;animation:late .5s 1.2s ease-out backwards}
+@keyframes late{from{transform:translateY(20px);opacity:0}}
+#goal button{justify-self:center;margin-top:34px;padding:0 28px;border-radius:22px;background:#ffffff26;color:#fff;font-weight:600}
+#year{color:#fff;overflow:hidden;transition:background-color .5s}#year[open]{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);animation:rin .4s ease-out}
+#year>*{position:relative}#year canvas{position:absolute}
+.yt{display:flex;gap:5px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 20px 0;max-width:720px;width:100%;margin:auto}.yt i{flex:1;height:4px;border-radius:2px;background:#ffffff40}.yt i.on{background:#fff}.yt button{color:#fff;font-weight:600;margin-left:8px;padding:0 4px;flex:none}
+#yb{overflow-y:auto;display:grid;align-content:safe center;grid-template-columns:minmax(0,1fr);padding:16px 24px;max-width:720px;width:100%;margin:auto;height:100%;cursor:pointer}
+#yb>*{animation:late .55s ease-out backwards}#yb>:nth-child(2){animation-delay:.2s}#yb>:nth-child(3){animation-delay:.4s}#yb>:nth-child(n+4){animation-delay:.6s}
+#yb h2{font-size:clamp(24px,7vw,36px);margin:0 0 14px}#yb p{margin:4px 0;font-size:17px}
+#yb .huge{font-size:clamp(84px,30vw,170px);font-weight:700;line-height:1;letter-spacing:-.03em;margin:0 0 14px}#yb .huge small{font-size:.28em;letter-spacing:0;margin-left:6px}
+#yb .ttl{font-size:clamp(30px,10vw,56px);font-weight:800;line-height:1.25}
+#yb .big{font-size:clamp(46px,15vw,84px);font-weight:700;line-height:1.1}#yb .big small{font-size:.45em}
+#yb .blk{margin-top:18px}
+#yb dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;margin:0}#yb dt,#yb dd{margin:0;padding:9px 0;border-top:1px solid #ffffff33}#yb dt{color:#ffffffc4;font-size:15px}#yb dd{font-weight:700;text-align:right;font-size:17px}
+.mon{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:104px;align-items:end;margin-top:16px;text-align:center;font-size:13px}.mon b{display:block;background:#f2a03d;border-radius:3px 3px 0 0;min-height:2px}
+.yn{display:flex;gap:10px;padding:8px 20px calc(16px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:auto}.yn button{flex:1;min-height:50px;border-radius:14px;background:#ffffff26;color:#fff;font-weight:700}.yn #ynext{flex:2;background:#fff;color:#132422}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -109,20 +147,26 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 </div></header>
 
 <main class="wrap">
+<section id="goals" hidden><h2>目標</h2><div id="glist"></div>
+<div class="gbtn"><button class="plain" id="gadd">目標を立てる</button><button class="plain" id="gpast"></button></div></section>
 <div id="filled" hidden>
 <section><h2>日ごとの最高点・最低点</h2>
 <p class="key"><span style="--c:var(--hi)">最高点</span><span style="--c:var(--lo)">最低点</span></p>
 <div class="chart" id="cday"></div><div class="read" id="rday" aria-live="polite"></div></section>
 <section><h2>曲ごとの点数の推移</h2>
-<div class="sel"><select id="song" aria-label="曲を選ぶ"></select></div>
+<div class="sel"><button class="pk" id="song" aria-haspopup="dialog"></button></div>
 <p class="note" id="sinfo"></p>
-<div class="chart" id="csong"></div><div class="read" id="rsong" aria-live="polite"></div></section>
+<div class="chart" id="csong"></div><div class="read" id="rsong" aria-live="polite"></div><button class="plain" id="sgoal" style="margin-top:10px"></button></section>
+<section><h2>十八番ランキング</h2>
+<div class="seg" id="rmode" role="group" aria-label="並べ方"></div><p class="note" id="rnote" style="margin-top:10px"></p>
+<div id="rlist"></div><button class="plain" id="rmore" style="margin-top:16px">さらに表示</button></section>
 <section><h2>これまでの記録</h2><p class="note">タップすると編集・削除できます。</p>
 <div id="hist"></div><button class="plain" id="more" style="margin-top:16px">さらに表示</button></section>
 </div>
 <section id="empty" hidden><h2>最初の1曲を記録しよう</h2>
 <p>下の「記録を追加」から曲名と点数を入れると、ここに点数のグラフが出ます。2回目からは、曲は選ぶだけです。</p>
 <button class="plain" id="imp0">持っている記録（CSV）を読み込む</button></section>
+<section id="years" hidden><h2>年間まとめ</h2><p class="note">年が明けて最初に開いたときに、自動で始まります。</p><div class="gbtn" id="ylist"></div></section>
 </main>
 
 <div class="bar"><button class="main" id="add">記録を追加</button></div>
@@ -163,6 +207,28 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <p class="note" id="snote"></p>
 <button class="main">曲名を保存</button><button type="button" class="plain bad" id="sdel"></button></form></dialog>
 
+<dialog id="gdlg" aria-labelledby="gh"><div class="dh"><h2 id="gh"></h2><button id="gclose">閉じる</button></div>
+<form class="db" id="gform" novalidate>
+<div class="f"><span>どっちの目標？</span><div class="seg" id="gtype" role="group" aria-label="目標の種類"></div></div>
+<div class="f" id="gsl"><span>曲</span><div class="sel" style="margin:0"><button type="button" class="pk" id="gsong" aria-haspopup="dialog"></button></div></div>
+<div class="f"><span>機種</span><div class="seg" id="gm" role="group" aria-label="機種"></div></div>
+<label>目標の点数<input id="gt" class="num" inputmode="decimal" placeholder="95" autocomplete="off" aria-describedby="ghint"></label>
+<p class="note" id="ghint" aria-live="polite"></p>
+<button class="main" id="gsave">この目標にする</button>
+<button type="button" class="plain bad" id="gdel">この目標を削除</button></form></dialog>
+
+<dialog id="kdlg" aria-labelledby="kh"><div class="dh"><h2 id="kh">曲を選ぶ</h2><button id="kclose">閉じる</button></div>
+<div class="db"><input id="kq" type="search" placeholder="曲名で絞り込む" aria-label="曲名で絞り込む" autocomplete="off" enterkeyhint="done"><div id="klist"></div></div></dialog>
+
+<dialog id="pdlg" aria-labelledby="ph"><div class="dh"><h2 id="ph">達成した目標</h2><button id="pclose">閉じる</button></div>
+<div class="db"><div id="plist"></div></div></dialog>
+
+<dialog id="goal" aria-labelledby="gah"><div class="rays"></div><div class="flash"></div><canvas aria-hidden="true"></canvas>
+<h2 id="gah">目標達成！</h2><p id="gname"></p><p id="gsub"></p><button id="gend">閉じる</button></dialog>
+
+<dialog id="year" aria-label="年間まとめ"><canvas aria-hidden="true"></canvas><div class="yt"><span id="ydots" style="display:flex;gap:5px;flex:1"></span><button id="yclose">閉じる</button></div>
+<div id="yb" aria-live="polite"></div><div class="yn"><button id="yprev">戻る</button><button id="ynext">次へ</button></div></dialog>
+
 <dialog id="rec" aria-labelledby="rt"><canvas aria-hidden="true"></canvas><h2 id="rt">NEW RECORD</h2>
 <p id="rscore" class="num"></p><p id="rsongn"></p><p id="rdiff"></p><button id="rclose">閉じる</button></dialog>
 
@@ -181,15 +247,17 @@ const long=s=>{const[y,m,d]=s.split('-').map(Number);return`${y}年${m}月${d}�
 const okDate=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s))return false;const[y,m,d]=s.split('-').map(Number),t=new Date(y,m-1,d);return t.getMonth()===m-1&&t.getDate()===d};
 const okScore=n=>typeof n==='number'&&n>=0&&n<=100;
 
-// 保存データ: songs=[{id,name}], recs=[{id,song,score,date,at,m:機種}]
+// 保存データ: songs=[{id,name}], recs=[{id,song,score,date,at,m:機種}], goals=[{id,song,m,target,base}]（songが空なら機種の目標）
 function clean(o){
   if(!o||!Array.isArray(o.songs)||!Array.isArray(o.recs))throw Error('format');
   const songs=o.songs.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&s.name.trim()).map(s=>({id:s.id,name:s.name.trim()}));
   const ids=new Set(songs.map(s=>s.id));
   const recs=o.recs.filter(r=>r&&typeof r.id==='string'&&ids.has(r.song)&&okScore(r.score)&&okDate(String(r.date))).map(r=>({id:r.id,song:r.song,score:r.score,date:r.date,at:+r.at||0,m:typeof r.m==='string'?r.m.trim():''}));
-  return{songs,recs};
+  const goals=(Array.isArray(o.goals)?o.goals:[]).filter(g=>g&&typeof g.id==='string'&&['score',undefined].includes(g.type)&&g.target>0&&g.target<=100&&(!g.song||ids.has(g.song)))
+    .map(g=>({id:g.id,song:g.song||'',m:typeof g.m==='string'?g.m:'*',target:+g.target,base:+g.base||0}));
+  return{songs,recs,goals};
 }
-let S={songs:[],recs:[]},raw=null;
+let S={songs:[],recs:[],goals:[]},raw=null;
 try{raw=localStorage.getItem(KEY);if(raw)S=clean(JSON.parse(raw))}
 catch(e){try{if(raw)localStorage.setItem(KEY+'-broken-'+Date.now(),raw)}catch(_){}}
 const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -305,27 +373,63 @@ function drawDay(){
   chart($('cday'),$('rday'),[{c:'var(--hi)',v:hi.map(r=>r.score)},{c:'var(--lo)',v:lo.map(r=>r.score)}],ds,i=>
     `${long(ds[i])}・${by[ds[i]].length}曲<br>最高 <b class="num">${f3(hi[i].score)}</b> ${esc(name(hi[i].song))}${view==='*'?` (${esc(hi[i].m||'機種なし')})`:''}`+(by[ds[i]].length>1?`<br>最低 <b class="num">${f3(lo[i].score)}</b> ${esc(name(lo[i].song))}${view==='*'?` (${esc(lo[i].m||'機種なし')})`:''}`:''));
 }
+// ---- 分析 ----
+const avg=a=>a.reduce((s,r)=>s+r.score,0)/a.length;
+// 安定度: 同じ機種で3回以上歌った曲の、点数のばらつき（標準偏差）。小さいほど安定
+const spread=a=>{if(a.length<3)return null;const m=avg(a);return Math.sqrt(a.reduce((s,r)=>s+(r.score-m)**2,0)/a.length)};
+const steady=v=>v<.5?'とても安定':v<1?'安定':v<2?'少し波あり':'波が大きい';
+// 成長中: 同じ機種で2回以上歌い、最新の点数がそれまでの最高点を超えている
+const rising=(id,m)=>(m==='*'?machines():[m]).some(k=>{const a=ofSong(id,k);return a.length>1&&a.at(-1).score>top(a.slice(0,-1)).score});
+const badge=(id,m)=>rising(id,m)?'<span class="up">成長中！</span>':'';
+let rmode=load('karaoke-rank')||'avg',rshown=10;
+function drawRank(){
+  seg($('rmode'),[['avg','平均点'],['best','最高点'],['steady','安定度']],rmode);
+  const by={};V().forEach(r=>(by[r.song+'|'+r.m]??=[]).push(r));
+  let a=Object.values(by).map(c=>({id:c[0].song,m:c[0].m,n:c.length,avg:avg(c),best:top(c).score,v:spread(c)}));
+  if(rmode==='steady')a=a.filter(x=>x.v!=null).sort((x,y)=>x.v-y.v);else a.sort((x,y)=>y[rmode]-x[rmode]||y.n-x.n);
+  $('rnote').textContent=rmode!=='steady'?'曲をタップすると、上のグラフに出ます。':a.length?'点数のばらつきが小さい順です。同じ機種で3回以上歌った曲が出ます。':'同じ機種で3回以上歌うと、ここに出ます。';
+  $('rlist').innerHTML=a.slice(0,rshown).map((x,i)=>`<button class="row" data-s="${esc(x.id)}"><span class="no num">${i+1}</span><span class="t">${esc(name(x.id))}${badge(x.id,x.m)}<small>${view==='*'?esc(x.m||'機種なし')+'・':''}${x.n}回・${rmode==='avg'?`最高 ${f3(x.best)}`:`平均 ${f3(x.avg)}`}${x.v!=null&&rmode!=='steady'?'・'+steady(x.v):''}</small></span><span class="r">${rmode==='steady'?`<span class="num">±${x.v.toFixed(2)}</span><small>${steady(x.v)}</small>`:`<span class="num">${f3(x[rmode])}</span>`}</span></button>`).join('');
+  $('rmore').hidden=a.length<=rshown;
+}
+$('rmode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){rmode=b.dataset.m;keep('karaoke-rank',rmode);rshown=10;drawRank()}};
+$('rmore').onclick=()=>{rshown+=20;drawRank()};
+$('rlist').onclick=e=>{const b=e.target.closest('[data-s]');if(b){cur=b.dataset.s;drawSong();$('song').closest('section').scrollIntoView({behavior:still()?'auto':'smooth'})}};
+
+// 検索して絞り込める曲選び（グラフと目標で共通）
+let K=null;
+function pickSong(list,now,m,then){K={list,now,m,then};$('kq').value='';drawPick();$('kdlg').showModal();$('kdlg').scrollTop=0;$('kclose').focus()}
+function drawPick(){
+  const k=norm($('kq').value),hit=K.list.filter(s=>norm(s.name).includes(k));
+  $('klist').innerHTML=hit.map(s=>{const b=top(ofSong(s.id,K.m));return`<button class="row" data-s="${esc(s.id)}" aria-current="${s.id===K.now}"><span>${esc(s.name)}${badge(s.id,K.m)}</span><span class="r">${b?`<span class="num">${f3(b.score)}</span>`:'<small>記録なし</small>'}</span></button>`}).join('')||'<p class="note">見つかりません。別の文字で試してください。</p>';
+}
+$('kq').oninput=drawPick;$('kq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('kq').blur()};
+$('kclose').onclick=()=>shut($('kdlg'));
+$('klist').onclick=e=>{const b=e.target.closest('[data-s]');if(b)shut($('kdlg'),()=>K.then(b.dataset.s))};
+
 function drawSong(){
   const a=ofSong(cur,view);if(!a.length)return;
-  $('sinfo').textContent=`最高 ${f3(top(a).score)}点・${a.length}回`;
+  const sg=S.goals.find(g=>g.song===cur&&(view==='*'||g.m===view)&&!ev(g).done);$('sgoal').textContent=sg?`この曲の目標: ${trim(sg.target)}点（${gLeft(sg,ev(sg))}）`:'この曲の目標を立てる';$('sgoal').onclick=()=>openGoal(sg,cur);
+  $('song').innerHTML=`<span>${esc(name(cur))}${badge(cur,view)}</span>`;
+  const v=a.every(r=>r.m===a[0].m)?spread(a):null;
+  $('sinfo').textContent=`最高 ${f3(top(a).score)}点・平均 ${f3(avg(a))}点・${a.length}回`+(v==null?'':`・${steady(v)}（±${v.toFixed(2)}点）`);
   chart($('csong'),$('rsong'),[{c:'var(--hi)',v:a.map(r=>r.score)}],a.map(r=>r.date),i=>{
     const q=a.slice(0,i).filter(r=>r.m===a[i].m).at(-1),d=q?Math.round((a[i].score-q.score)*1000)/1000:null;
     return`${long(a[i].date)}${view==='*'?`・${esc(a[i].m||'機種なし')}`:''}<br><b class="num">${f3(a[i].score)}点</b>`+(d==null?'':`　前回${view==='*'?'（同じ機種）':''}比 ${d>0?'+':d<0?'−':'±'}${f3(Math.abs(d))}点`)});
 }
 let bestNow=0,drawn=null;
 function render(){
-  if(view==null||(view!=='*'&&!machines().includes(view)))view=[...S.recs].sort(asc).at(-1)?.m||null;
+  if(view==null||(view!=='*'&&!machines().includes(view)))view=S.recs.length?[...S.recs].sort(asc).at(-1).m||'*':null;
   const vs=V(),has=vs.length>0,b=top([...vs].sort(asc));
   $('filled').hidden=!has;$('empty').hidden=S.recs.length>0;$('view').hidden=!S.recs.length;
   seg($('view'),[...machines().map(m=>[m,m]),['*','すべて']],view);
+  drawGoals();drawYears();
   $('blab').textContent=view&&view!=='*'?`${view}の自己最高点`:'自己最高点';
   if(b){if(b.score!==bestNow){const a=bestNow;bestNow=b.score;anim('best',a?600:1000,k=>big($('best'),a+(b.score-a)*k,'<i>点</i>'))}$('bsong').textContent=name(b.song);$('bdate').textContent=long(b.date)+(view==='*'&&b.m?'・'+b.m:'')}
   else{bestNow=0;cancelAnimationFrame(runs.best);$('best').innerHTML='--<small>.---</small><i>点</i>';$('bsong').textContent=S.recs.length?`${view}の記録はまだありません`:'まだ記録がありません';$('bdate').textContent=''}
   if(!has)return;
   const ss=recent().filter(s=>vs.some(r=>r.song===s.id));
   if(!ss.some(s=>s.id===cur))cur=ss[0].id;
-  $('song').innerHTML=ss.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('song').value=cur;
-  drawDay();drawSong();
+  drawDay();drawSong();drawRank();
   const ids=new Set(S.recs.map(r=>r.id)),gone=drawn?[...$('hist').querySelectorAll('[data-r]')].filter(e=>!ids.has(e.dataset.r)):[];
   if(!gone.length||gone.length>12||still())return drawHist();
   gone.forEach(e=>{e.style.overflow='hidden';e.style.minHeight=0;e.animate([{height:e.offsetHeight+'px',opacity:1},{height:0,paddingBlock:0,opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'})});
@@ -358,7 +462,7 @@ function stats(){
   $('pbest').textContent=a.length?f3(top(a).score):'なし';$('plast').textContent=a.length?f3(a.at(-1).score):'なし';
 }
 document.querySelectorAll('.mach').forEach(e=>e.onclick=v=>{const b=v.target.closest('[data-m]');if(!b)return;mach=b.dataset.m;if(!editing)keep('karaoke-mach',mach);drawMach();drawList();stats()});
-$('view').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;view=b.dataset.m;keep('karaoke-view',view);shown=15;render()};
+$('view').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;view=b.dataset.m;keep('karaoke-view',view);shown=15;rshown=10;render()};
 // 「92222」のように小数点なしで打っても 92.222 と読む
 function parse(v){
   let t=v.normalize('NFKC').trim().replace(/[,、。]/g,'.');
@@ -387,17 +491,18 @@ $('s2').onsubmit=e=>{
   const ed=editing;
   if(ed)Object.assign(N.recs.find(r=>r.id===ed.id),{song:id,score:n,date:d,m:mach});
   else N.recs.push({id:uid(),song:id,score:n,date:d,at:Date.now(),m:mach});
-  const prev=S;cur=id;if(!commit(N))return;
+  const prev=S,was=doneIds();cur=id;if(!commit(N))return;
   if(view!=='*'&&view!==mach){view=mach;keep('karaoke-view',view)}
-  if(ed){shut($('dlg'));toast('記録を直しました。',prev);return}
+  const won=S.goals.filter(g=>!was.has(g.id)&&ev(g).done);
+  if(ed){shut($('dlg'),()=>cheer(won,()=>toast('記録を直しました。',prev)));return}
   document.activeElement?.blur();$('q').value='';drawList();step(1,'fromL');
   const say=()=>toast(`${picked.name} ${f3(n)}点を保存しました。`,prev);
-  if(old&&n>old.score)celebrate(`${picked.name}（${mach}）`,n,old.score,say);else say();
+  if(old&&n>old.score)celebrate(`${picked.name}（${mach}）`,n,old.score,()=>cheer(won,say));else cheer(won,say);
 };
 $('del').onclick=()=>{const p=S,N=copy();N.recs=N.recs.filter(r=>r.id!==editing.id);if(commit(N)){shut($('dlg'));toast('記録を削除しました。',p)}};
 $('hist').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;editing=S.recs.find(r=>r.id===b.dataset.r);$('date').value=editing.date;mach=editing.m;drawMach();choose(S.songs.find(s=>s.id===editing.song));$('dlg').showModal()};
 $('more').onclick=()=>{shown+=30;drawHist()};
-$('song').onchange=e=>{cur=e.target.value;drawSong()};
+$('song').onclick=()=>pickSong(recent().filter(s=>V().some(r=>r.song===s.id)),cur,view,id=>{cur=id;drawSong()});
 $('toast').lastElementChild.onclick=()=>{const u=undoData;if(u&&commit(u)){if($('dlg').open)drawList();if($('mdlg').open)drawMenu();toast('元に戻しました。')}};
 
 // 自己最高点を更新したときの演出。タップでも閉じる
@@ -421,6 +526,141 @@ function celebrate(nm,n,old,then){
 function endRec(){clearTimeout(recTimer);const t=recThen;recThen=null;shut($('rec'),t)}
 $('rec').onclick=endRec;
 
+// ---- 目標 ----
+// 達成したかどうかは、いつも記録から計算する（記録を消したり直したりすると目標も追従する）
+const trim=n=>String(+n.toFixed(3));
+function ev(g){
+  const a=S.recs.filter(r=>(!g.song||r.song===g.song)&&(g.m==='*'||r.m===g.m)).sort(asc);
+  return{now:top(a)?.score??null,done:a.find(r=>r.score>=g.target)?.date||null};
+}
+const doneIds=()=>new Set(S.goals.filter(g=>ev(g).done).map(g=>g.id));
+const gMach=g=>g.m==='*'?'機種は問わない':g.m;
+const gTitle=g=>`${g.song?name(g.song):g.m==='*'?'どれか1曲':g.m}で${trim(g.target)}点`;
+const gSub=g=>g.song?gMach(g):'どの曲でもOK';
+const gLeft=(g,e)=>e.now==null?'まだ記録なし':`あと${f3(Math.max(.001,g.target-e.now))}点`;
+const pct=(g,e)=>Math.max(0,Math.min(100,e.now==null?0:(e.now-g.base)/((g.target-g.base)||1)*100));
+const gNow=e=>e.now==null?'':`今の最高 ${f3(e.now)}点`;
+const lastPct={};
+function drawGoals(){
+  $('goals').hidden=!S.recs.length;
+  const all=S.goals.map(g=>({g,e:ev(g)})),act=all.filter(x=>!x.e.done),past=all.length-act.length;
+  $('glist').innerHTML=act.map(({g,e})=>`<button class="goal" data-g="${esc(g.id)}"><span><b>${esc(gTitle(g))}</b><em class="num">${gLeft(g,e)}</em></span><small>${esc(gSub(g))}${e.now!=null?'・'+gNow(e):''}</small><i><u style="width:${pct(g,e)}%"></u></i></button>`).join('')||'<p class="note">曲ごと、機種ごとに目標の点数を決めると、ここに「あと何点」が出ます。</p>';
+  act.forEach(({g,e})=>{const n=pct(g,e),o=lastPct[g.id]??0;lastPct[g.id]=n;if(o!==n&&!still())[...$('glist').children].find(x=>x.dataset.g===g.id)?.querySelector('u').animate([{width:o+'%'},{width:n+'%'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'})});
+  $('gpast').hidden=!past;$('gpast').textContent=`達成した目標（${past}）`;
+}
+let G=null,gEdit=null,gSong=true; // gSong=曲の目標か、機種の目標か
+function openGoal(g,song){
+  gEdit=g||null;const m=view&&view!=='*'?view:load('karaoke-mach')||'DAM';
+  G=g?{...g}:{id:uid(),song:song||cur||recent()[0]?.id||'',m,target:0,base:0};gSong=!!G.song;
+  $('gh').textContent=g?'目標の編集':'目標を立てる';$('gsave').textContent=g?'変更を保存':'この目標にする';$('gdel').hidden=!g;
+  if(!G.song)G.song=cur||recent()[0]?.id||'';
+  $('gt').value=g?trim(g.target):'';drawG();$('gdlg').showModal();$('gdlg').scrollTop=0;$('gclose').focus();
+}
+function drawG(){
+  seg($('gtype'),[['song','曲の目標'],['m','機種の目標']],gSong?'song':'m');
+  seg($('gm'),[...machines(),...(gEdit?.m==='*'?['*']:[])].map(m=>[m,m==='*'?'問わない':m]),G.m);
+  $('gsl').hidden=!gSong;$('gsong').innerHTML=`<span>${esc(name(G.song))}${badge(G.song,G.m)}</span>`;gCheck();
+}
+function gCheck(){
+  const v=$('gt').value.trim(),t=parse(v),g={...G,song:gSong?G.song:'',target:t||0},e=ev({...g,target:t||1e9});
+  const nowT=gNow(e)||'まだ記録がありません';let msg=nowT,ok=false;
+  if(v&&!t)msg='0〜100点、小数第3位までで入力してください';
+  else if(t&&e.done)msg=`もう達成しています。${nowT}なので、それより高くしてみましょう。`;
+  else if(t){ok=true;if(e.now!=null)msg=`${nowT} → ${gLeft(g,e)}`}
+  if(ok)g.base=Math.min(e.now??t-10,t);
+  $('ghint').textContent=msg;$('ghint').classList.toggle('bad',!!v&&!ok);$('gsave').disabled=!ok;return ok?g:null;
+}
+const onSeg=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('[data-m]');if(b){f(b.dataset.m);drawG()}};
+onSeg('gtype',v=>gSong=v==='song');onSeg('gm',v=>G.m=v);
+$('gt').oninput=gCheck;$('gsong').onclick=()=>pickSong(recent(),G.song,G.m,id=>{G.song=id;drawG()});
+$('gadd').onclick=()=>openGoal();$('gclose').onclick=()=>shut($('gdlg'));$('pclose').onclick=()=>shut($('pdlg'));
+$('gform').onsubmit=e=>{e.preventDefault();const g=gCheck();if(!g)return;const p=S,N=copy(),i=N.goals.findIndex(x=>x.id===g.id);
+  if(i<0)N.goals.push(g);else{if(p.goals[i].song===g.song&&p.goals[i].m===g.m&&p.goals[i].base<g.target)g.base=p.goals[i].base;N.goals[i]=g}
+  if(commit(N)){drawPast();shut($('gdlg'));toast(i<0?'目標を立てました。':'目標を直しました。',p)}};
+$('gdel').onclick=()=>{const p=S,N=copy();N.goals=N.goals.filter(x=>x.id!==gEdit.id);if(commit(N)){drawPast();shut($('gdlg'));toast('目標を削除しました。',p)}};
+$('glist').onclick=$('plist').onclick=e=>{const a=e.target.closest('[data-again]'),b=e.target.closest('[data-g]');const g=S.goals.find(x=>x.id===(a?.dataset.again||b?.dataset.g));if(g)a?cheer([g]):openGoal(g)};
+function drawPast(){
+  const a=S.goals.map(g=>({g,e:ev(g)})).filter(x=>x.e.done).sort((x,y)=>y.e.done<x.e.done?-1:1);
+  $('plist').innerHTML=a.map(({g,e})=>`<div class="goal"><span><b>${esc(gTitle(g))}</b></span><small>${esc(gSub(g))}・${long(e.done)}に達成</small><div class="gbtn"><button class="plain" data-again="${esc(g.id)}">演出をもう一度見る</button><button class="plain" data-g="${esc(g.id)}">編集・削除</button></div></div>`).join('')||'<p class="note">まだありません。</p>';
+}
+$('gpast').onclick=()=>{drawPast();$('pdlg').showModal()};
+
+// 画面いっぱいの粒。on() が false になったら止まる
+function sparks(c,mode,on){
+  if(still())return;
+  const w=c.clientWidth,h=c.clientHeight,r=Math.min(2,devicePixelRatio||1),x=c.getContext('2d');c.width=w*r;c.height=h*r;
+  const tok=c._t=(c._t||0)+1,t0=performance.now();let P=[],last=t0,next=0;
+  const gold=['#ffd166','#ffb52e','#fff3c4','#e8930c'],sky=['#ffbe6b','#4fc4b8','#ff7a6b','#ffffff','#8fd3ff','#ffe08a'];
+  const bit=(o)=>({a:Math.random()*6,s:5+Math.random()*7,c:gold[Math.random()*4|0],...o});
+  if(mode==='gold')for(let i=0;i<110;i++){const a=Math.random()*6.28,v=(.3+Math.random()*1.1)*h*.75;P.push(bit({x:w/2,y:h/2,u:Math.cos(a)*v,v:Math.sin(a)*v,d:1.8,wait:.45}))}
+  const go=t=>{
+    if(c._t!==tok)return;if(!on()){x.clearRect(0,0,c.width,c.height);return}
+    const dt=Math.min(.05,(t-last)/1000),e=(t-t0)/1000;last=t;x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);
+    if(mode==='gold'){if(e>.9&&P.length<230)for(let i=0;i<2;i++)P.push(bit({x:Math.random()*w,y:-12,u:(Math.random()-.5)*60,v:120+Math.random()*120,d:.2}))}
+    else if(e>next){next=e+.45+Math.random()*.4;const bx=w*(.12+Math.random()*.76),by=h*(.1+Math.random()*.42),k=sky[Math.random()*6|0],R=Math.min(w,h)*(.5+Math.random()*.5);
+      for(let i=0;i<64;i++){const a=i/64*6.28,v=R*(i%2?1:.6)*(.9+Math.random()*.2);P.push({x:bx,y:by,u:Math.cos(a)*v,v:Math.sin(a)*v,c:i%2?k:'#fff3c4',l:1.5,d:2.2})}}
+    P=P.filter(b=>{
+      if(b.wait>e)return true;const f=Math.exp(-b.d*dt);b.u*=f;b.v=b.v*f+(mode==='gold'?170:70)*dt;b.x+=b.u*dt;b.y+=b.v*dt;x.fillStyle=b.c;
+      if(b.l!=null){b.l-=dt;if(b.l<=0)return false;x.globalAlpha=Math.min(1,b.l);x.beginPath();x.arc(b.x,b.y,2.3,0,7);x.fill();x.globalAlpha=1;return true}
+      x.save();x.translate(b.x,b.y);x.rotate(b.a+e*3);x.scale(1,Math.cos(b.a+e*7));x.fillRect(-b.s/2,-b.s/3,b.s,b.s*.66);x.restore();return b.y<h+20});
+    requestAnimationFrame(go)};
+  requestAnimationFrame(go);
+}
+let goalTimer=0,goalThen=null,goalAt=0;
+function cheer(list,then){
+  if(!list.length){then?.();return}
+  const[g,...rest]=list,d=$('goal'),e=ev(g);goalThen=()=>cheer(rest,then);$('toast').hidden=true;
+  $('gname').textContent=gTitle(g);$('gsub').textContent=[g.song&&gMach(g),e.done&&long(e.done)].filter(Boolean).join('・');
+  d.showModal();goalAt=performance.now();sparks(d.querySelector('canvas'),'gold',()=>d.open);
+  clearTimeout(goalTimer);goalTimer=setTimeout(endGoal,7000);
+}
+function endGoal(){clearTimeout(goalTimer);const t=goalThen;goalThen=null;shut($('goal'),t)}
+$('goal').onclick=()=>{if(performance.now()-goalAt>900)endGoal()}; // 出た瞬間の誤タップでは閉じない
+
+// ---- 年間まとめ ----
+const yearsOf=()=>[...new Set(S.recs.map(r=>r.date.slice(0,4)))].sort().reverse();
+function drawYears(){const y=yearsOf();$('years').hidden=!y.length;$('ylist').innerHTML=y.map(v=>`<button class="plain" data-y="${v}">${v}年${v===today().slice(0,4)?'（途中経過）':''}</button>`).join('')}
+$('ylist').onclick=e=>{const b=e.target.closest('[data-y]');if(b)openYear(b.dataset.y)};
+let Y=null,yi=0;
+function openYear(y){
+  const a=S.recs.filter(r=>r.date.startsWith(y)).sort(asc);if(!a.length)return;
+  const by={},bm={};a.forEach(r=>{(by[r.song]??=[]).push(r);const k=r.song+'|'+r.m;(bm[k]??=[]).push(r)});
+  const cnt=Object.values(by).sort((p,q)=>q.length-p.length||top(q).score-top(p).score),mx=cnt[0].length,tie=cnt.filter(c=>c.length===mx),most=tie.slice(0,3).map(c=>name(c[0].song));
+  const ms=machines().filter(m=>a.some(r=>r.m===m));if(a.some(r=>!r.m))ms.push('');
+  const best=ms.map(m=>top(a.filter(r=>r.m===m)));
+  const grow=Object.values(bm).map(c=>({f:c[0],b:top(c)})).map(o=>({...o,d:o.b.score-o.f.score})).sort((p,q)=>q.d-p.d)[0];
+  const days=new Set(a.map(r=>r.date)).size,kinds=cnt.length,won=S.goals.filter(g=>ev(g).done?.startsWith(y)).length,now=y===today().slice(0,4);
+  const mon=Array.from({length:12},(_,i)=>a.filter(r=>+r.date.slice(5,7)===i+1).length),mm=Math.max(...mon);
+  const md=d=>`${+d.slice(5,7)}月${+d.slice(8)}日`,sc=v=>{const[i,d]=f3(v).split('.');return`${i}<small>.${d}点</small>`};
+  Y=[['#071d1c',`<p class="ttl num">${y}年</p><p class="ttl">カラオケまとめ</p><p>${now?'ここまでの途中経過です。':+y===+today().slice(0,4)-1&&today().slice(5,7)==='01'?'今年もよろしく！去年の歌をふり返ろう。':'この年の歌をふり返ろう。'}</p>`,1],
+    ['#0f5450',`<h2>${y}年に歌ったのは</h2><p class="huge num" data-n="${a.length}">${a.length}<small>曲</small></p><p>カラオケに行った日は${days}日。<br>${kinds}種類の曲を歌いました。</p>`],
+    ['#a3430f',mx>1?`<h2>一番歌った曲${tie.length>1?`（同数${tie.length}曲）`:''}</h2>${most.map(n=>`<p class="ttl">${esc(n)}</p>`).join('')}<p class="blk">${tie.length>1?'それぞれ':''}${mx}回歌いました。</p>`:`<h2>同じ曲は2回歌わず</h2><p class="ttl">${kinds}曲すべて違う曲</p>`],
+    ['#1b3f70',`<h2>ベストスコア</h2>`+best.map(r=>`<div class="blk"><p>${esc(r.m||'機種なし')}</p><p class="big num">${sc(r.score)}</p><p><b>${esc(name(r.song))}</b>・${md(r.date)}</p></div>`).join('')]];
+  if(grow.d>0)Y.push(['#7a2148',`<h2>一番伸びた曲</h2><p class="ttl">${esc(name(grow.f.song))}</p><p class="big num">+${sc(grow.d)}</p><p class="num">${f3(grow.f.score)}点 → ${f3(grow.b.score)}点${grow.f.m?`（${esc(grow.f.m)}）`:''}</p>`]);
+  Y.push(['#071d1c',`<h2>${y}年カラオケまとめ</h2><dl><dt>歌った曲数</dt><dd class="num">${a.length}曲・${days}日</dd><dt>一番歌った曲</dt><dd>${mx>1?most.map(esc).join('<br>')+`（${mx}回）`:'すべて1回ずつ'}</dd>${best.map(r=>`<dt>${esc(r.m||'機種なし')}の最高点</dt><dd>${esc(name(r.song))}<br><span class="num">${f3(r.score)}点</span></dd>`).join('')}${grow.d>0?`<dt>一番伸びた曲</dt><dd>${esc(name(grow.f.song))}<br><span class="num">+${f3(grow.d)}点</span></dd>`:''}${won?`<dt>達成した目標</dt><dd>${won}個</dd>`:''}</dl><div class="mon" role="img" aria-label="月ごとの曲数 ${mon.map((n,i)=>`${i+1}月${n}曲`).join('、')}">${mon.map((n,i)=>`<div>${n||''}<b style="height:${n/mm*58}px"></b>${i+1}</div>`).join('')}</div><p style="text-align:center;font-size:14px">月ごとの曲数</p>`]);
+  yi=0;$('year').showModal();slide();$('ynext').focus({preventScroll:true});
+}
+function slide(){
+  const[c,h,f]=Y[yi],d=$('year'),end=yi===Y.length-1,at=yi,mine=Y;d.style.backgroundColor=c;$('yb').innerHTML=h;$('yb').scrollTop=0;
+  $('ydots').innerHTML=Y.map((_,i)=>`<i class="${i<=yi?'on':''}"></i>`).join('');
+  $('yprev').textContent=end?'最初から':'戻る';$('yprev').style.visibility=yi?'':'hidden';$('ynext').textContent=end?'閉じる':'次へ';
+  const n=$('yb').querySelector('[data-n]');if(n)anim('yn',1100,k=>n.firstChild.data=Math.round(n.dataset.n*k));
+  sparks(d.querySelector('canvas'),'fire',()=>f&&d.open&&yi===at&&Y===mine);
+}
+const yGo=n=>{if(yi+n>=Y.length){shut($('year'));return}yi=Math.max(0,yi+n);slide()};
+$('ynext').onclick=()=>yGo(1);$('yprev').onclick=()=>{if(yi===Y.length-1){yi=0;slide()}else yGo(-1)};$('yclose').onclick=()=>shut($('year'));
+$('yb').onclick=e=>{if(e.clientX<innerWidth*.3)yGo(-1);else if(yi<Y.length-1)yGo(1)};
+$('year').onkeydown=e=>{if(e.key==='ArrowRight'&&yi<Y.length-1)yGo(1);if(e.key==='ArrowLeft')yGo(-1)};
+// 年が明けて最初に開いたとき（開いたまま年を越したときも）に1回だけ始める
+function newYear(){
+  if(opened()||document.hidden)return;
+  const y=+today().slice(0,4),k='karaoke-year-seen',v=load(k);
+  if(v==null&&today().slice(5,7)!=='01'){keep(k,y-1);return}
+  if(v!=null&&+v>=y-1)return;
+  if(!S.recs.some(r=>r.date.startsWith(y-1)))return;
+  keep(k,y-1);render();openYear(String(y-1));
+}
+
 // 曲の管理とバックアップ
 function drawMenu(){
   $('songs').innerHTML=recent().map(s=>`<button class="row" data-s="${esc(s.id)}"><span>${esc(s.name)}</span><small>${ofSong(s.id).length}回</small></button>`).join('')||'<p class="note">まだありません。</p>';
@@ -433,10 +673,10 @@ $('songs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;editSon
 $('sclose').onclick=()=>shut($('sdlg'));
 $('sform').onsubmit=e=>{e.preventDefault();const v=$('sname').value.trim();if(!v)return;
   const p=S,N=copy(),same=N.songs.find(s=>s.id!==editSong.id&&norm(s.name)===norm(v));
-  if(same){N.recs.forEach(r=>{if(r.song===editSong.id)r.song=same.id});N.songs=N.songs.filter(s=>s.id!==editSong.id);same.name=v}
+  if(same){N.recs.forEach(r=>{if(r.song===editSong.id)r.song=same.id});N.goals.forEach(g=>{if(g.song===editSong.id)g.song=same.id});N.songs=N.songs.filter(s=>s.id!==editSong.id);same.name=v}
   else N.songs.find(s=>s.id===editSong.id).name=v;
   if(commit(N)){shut($('sdlg'));drawMenu();toast(same?'同じ名前の曲とまとめました。':'曲名を直しました。',p)}};
-$('sdel').onclick=()=>{const p=S,N=copy();N.songs=N.songs.filter(s=>s.id!==editSong.id);N.recs=N.recs.filter(r=>r.song!==editSong.id);if(commit(N)){shut($('sdlg'));drawMenu();toast('曲を削除しました。',p)}};
+$('sdel').onclick=()=>{const p=S,N=copy();N.songs=N.songs.filter(s=>s.id!==editSong.id);N.recs=N.recs.filter(r=>r.song!==editSong.id);N.goals=N.goals.filter(g=>g.song!==editSong.id);if(commit(N)){shut($('sdlg'));drawMenu();toast('曲を削除しました。',p)}};
 $('exp').onclick=async()=>{
   const f=new File([JSON.stringify({app:'karaoke',v:1,...S})],`karaoke-backup-${today()}.json`,{type:'application/json'});
   try{
@@ -476,12 +716,14 @@ $('file').onchange=async e=>{
     const csv=!/^\s*\{/.test(t)&&fromCSV(t),o=clean(csv||JSON.parse(t)),p=S,N=copy(),map={},have=new Set(N.recs.map(r=>r.id));let n=0;
     o.songs.forEach(s=>{const x=N.songs.find(t=>t.id===s.id)||N.songs.find(t=>norm(t.name)===norm(s.name));if(x)map[s.id]=x.id;else{N.songs.push(s);map[s.id]=s.id}});
     o.recs.forEach(r=>{if(!have.has(r.id)){have.add(r.id);N.recs.push({...r,song:map[r.song]});n++}});
+    o.goals.forEach(g=>{if(!N.goals.some(x=>x.id===g.id))N.goals.push({...g,song:g.song?map[g.song]:''})});
     if(commit(N)){drawMenu();toast((n?`${n}件の記録を読み込みました。`:'新しい記録はありませんでした。')+(csv?.bad?`読めない行が${csv.bad}件ありました。`:''),n?p:null)}
   }catch(err){toast('このファイルは読み込めませんでした。バックアップか、見出しのあるCSVを選んでください。')}
 };
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('cancel',e=>{e.preventDefault();d.id==='rec'?endRec():shut(d)}));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('cancel',e=>{e.preventDefault();d.id==='rec'?endRec():d.id==='goal'?endGoal():shut(d)}));
 let lastW=document.body.clientWidth;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==lastW){lastW=w;if(V().length){quiet=true;drawDay();drawSong();quiet=false}}});
 render();ro.observe(document.body);
+setTimeout(newYear,600);setInterval(newYear,5000);document.addEventListener('visibilitychange',newYear);
 navigator.storage?.persist?.().catch(()=>{});
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
