@@ -63,6 +63,10 @@ section{background:var(--bg);border:1px solid var(--line);border-radius:12px;pad
 #cdist svg{display:block;width:100%;margin-top:8px;touch-action:manipulation}#cdist text{font:13px system-ui,sans-serif;fill:var(--sub)}#cdist .n{font-weight:700;fill:var(--ink);stroke:var(--bg);stroke-width:5px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}#cdist .av{font-weight:700;fill:var(--ink)}
 #cdist .bars{transform-box:fill-box;transform-origin:bottom}#cdist .go .bars{animation:grow .55s cubic-bezier(.2,.8,.2,1) backwards}@keyframes grow{from{transform:scaleY(0)}}
 #cdist [role=button]{cursor:pointer}#cdist [role=button]:focus{outline:none}#cdist [role=button]:focus-visible .hit{stroke:var(--hi);stroke-width:2}
+#side{position:fixed;right:0;top:46%;transform:translate(0,-50%);z-index:2;display:flex;flex-direction:column;width:25px;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;overflow:hidden;background:var(--bg);box-shadow:0 2px 12px #0003;transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s}
+#side.off{transform:translate(110%,-50%);visibility:hidden}
+#side button{writing-mode:vertical-rl;width:100%;min-height:72px;padding:12px 0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;line-height:1;letter-spacing:.02em;color:var(--sub);white-space:nowrap;border-radius:0;max-height:24vh;overflow:hidden}
+#side button+button{border-top:1px solid var(--line)}#side button[aria-pressed=true]{background:var(--red);color:#fff}#side button:active{transform:none}#side button:focus-visible{outline-offset:-3px}
 .kb{display:block;width:100%;height:auto;margin-top:10px}.kb text{font:13px system-ui,sans-serif;fill:var(--sub)}.kb .b{font-weight:800;fill:var(--ink);font-size:14px}
 .kb .on{animation:kon .35s ease-out backwards}@keyframes kon{from{opacity:0}}
 .span{font-size:28px;font-weight:800;line-height:1.2;margin:4px 0 0;letter-spacing:-.02em}
@@ -251,6 +255,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <section id="years" hidden><h2>年間まとめ</h2><div class="gbtn" id="ylist"></div></section>
 </main>
 
+<div id="side" class="off" role="group" aria-label="表示する機種"></div>
 <div class="bar"><button class="main" id="add">記録を追加</button></div>
 
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt" tabindex="-1" autofocus></h2><button id="dclose">閉じる</button></div>
@@ -597,7 +602,7 @@ function render(){
   if(view==null||(view!=='*'&&!machines().includes(view)))view=S.recs.length?[...S.recs].sort(asc).at(-1).m||'*':null;
   const vs=V(),has=vs.length>0,b=top([...vs].sort(asc));
   $('filled').hidden=!has;$('empty').hidden=S.recs.length>0;$('view').hidden=!S.recs.length;
-  seg($('view'),[...machines().map(m=>[m,m]),['*','すべて']],view);
+  seg($('view'),[...machines().map(m=>[m,m]),['*','すべて']],view);seg($('side'),[...machines().map(m=>[m,m]),['*','すべて']],view);
   drawGoals();drawYears();drawRange();
   $('nav').hidden=!S.recs.length;$('hn').textContent=`${S.recs.length}件`;$('ln').textContent=`${new Set(S.recs.map(r=>r.song)).size}曲`;
   $('blab').textContent=view&&view!=='*'?`${view}の自己最高点`:'自己最高点';
@@ -648,7 +653,13 @@ function stats(){
   $('pbest').textContent=a.length?f3(top(a).score):'なし';$('plast').textContent=a.length?f3(a.at(-1).score):'なし';
 }
 document.querySelectorAll('.mach').forEach(e=>e.onclick=v=>{const b=v.target.closest('[data-m]');if(!b)return;mach=b.dataset.m;if(!editing)keep('karaoke-mach',mach);drawMach();drawList();stats()});
-$('view').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;view=b.dataset.m;keep('karaoke-view',view);shown=15;rshown=10;dSel=null;render()};
+const setView=m=>{view=m;keep('karaoke-view',view);shown=15;rshown=10;dSel=null;render()};
+$('view').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setView(b.dataset.m)};
+// 画面の端の切り替え。上のタブが見えなくなったら出す。切り替えても、見ていた項目が動かないようにする
+$('side').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===view)return;
+  const a=[...document.querySelectorAll('main section')].find(x=>x.offsetParent&&x.getBoundingClientRect().bottom>120),y=a?.getBoundingClientRect().top;
+  setView(b.dataset.m);if(a?.offsetParent)scrollBy({top:a.getBoundingClientRect().top-y,behavior:'instant'})};
+new IntersectionObserver(es=>{const e=es.at(-1);$('side').classList.toggle('off',$('view').hidden||e.isIntersecting||e.boundingClientRect.top>0)}).observe($('view'));
 // 「92222」のように小数点なしで打っても 92.222 と読む
 function parse(v){
   let t=v.normalize('NFKC').trim().replace(/[,、。]/g,'.');
