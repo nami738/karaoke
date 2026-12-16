@@ -297,7 +297,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <dialog id="vdlg" aria-labelledby="vh"><div class="dh"><h2 id="vh">音域を測る</h2><button id="vclose">閉じる</button></div>
 <div class="db" id="v1">
 <p class="warn"><b>音が出ます</b>お手本の音とメトロノームが鳴ります。まわりの迷惑にならない場所で、音量を確かめてから始めてください。</p>
-<div class="f"><span>声のタイプ</span><div class="seg" id="vsex" role="group" aria-label="声のタイプ"></div></div>
+<div class="f"><span>声のタイプ</span><p class="note">出しやすい声の高さは人によって違うので、<b>最初に測る音</b>を決めるために選びます。結果の良し悪しには関係しません。</p><div class="seg" id="vsex" role="group" aria-label="声のタイプ" aria-describedby="vwhy"></div><p class="read" id="vwhy" aria-live="polite" style="margin:4px 0 0" hidden></p></div>
 <label id="vsl" hidden>始める音<select id="vstart"></select></label>
 <div class="f" id="vml" hidden><span>始めるところ</span><div class="seg" id="vmode" role="group" aria-label="始めるところ"></div></div>
 <div class="f"><span>測り方</span><ol style="margin:0;padding-left:1.4em"><li>お手本が鳴り終わったら、同じ高さで「あー」と伸ばす</li><li>3・2・1 と数え終わるまで<b>3秒</b>続けばクリア</li><li>地声で低いほう → 地声で高いほう → 裏声、の順に進む</li></ol></div>
@@ -881,18 +881,20 @@ function nextNote(T){
 
 let VR=null,vs=load('karaoke-sex')||'',vmode='cont',A=null,vLoop=0,vTimers=[],vWon=null;
 const VP=[['地声で、低いほうへ','どこまで低い声が出るか測ります。話すときと同じ声で、のどに力を入れずに出してください。'],['地声で、高いほうへ','今度は高いほうです。声が裏返ったら「この音は出ない」を押してください。'],['ここから裏声！','「ホー」とフクロウの真似をするような、軽い声に切り替えてください。']];
+const VS={m:52,f:57}; // 男性・女性の、最初に測る音
 const vShow=id=>{['v1','vn','v2','v3'].forEach(x=>$(x).hidden=x!==id);$('vdlg').scrollTop=0};
 const later=(f,ms)=>vTimers.push(setTimeout(f,ms));
 function drawV1(){
-  const p=rs().at(-1);seg($('vsex'),[['m','男性'],['f','女性'],['x','自分で選ぶ']],vs);$('vsl').hidden=vs!=='x';
+  const p=rs().at(-1);seg($('vsex'),[['m','男性'],['f','女性'],['x','自分で選ぶ']],vs);$('vsl').hidden=vs!=='x'||!!p&&vmode==='cont';
   if(!$('vstart').options.length){$('vstart').innerHTML=Array.from({length:30},(_,i)=>`<option value="${43+i}">${note(43+i)}</option>`).join('');$('vstart').value=load('karaoke-vstart')||55}
+  $('vwhy').hidden=!vs;$('vwhy').innerHTML=p&&vmode==='cont'?`今回は前回の続きなので、前回の一番低い音の近く（<b>${note(p.lo+2)}</b>）から始めます。「最初から」を選ぶと、声のタイプに合わせた音から始まります。`:vs==='x'?`自分の好きな音から始められます。今は <b>${note(+$('vstart').value)}</b> です。楽に出せる音を選んでください。`:`${vs==='m'?'男性':'女性'}の声で出しやすい <b>${note(VS[vs]??52)}</b> から始めます。出しにくければ、始めたあとでも音を変えられます。`;
   $('vml').hidden=!p;seg($('vmode'),[['cont','前回の限界から'],['new','最初から']],vmode);
   $('vtick').checked=load('karaoke-tick')!=='0';$('vgo').disabled=!vs;$('vres').hidden=!VR;
 }
 $('vopen').onclick=()=>{$('verr').hidden=true;drawV1();vShow('v1');$('vdlg').showModal();$('vclose').focus()};
 $('vsex').onclick=e=>{const b=e.target.closest('[data-m]');if(b){vs=b.dataset.m;keep('karaoke-sex',vs);drawV1()}};
 $('vmode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){vmode=b.dataset.m;drawV1()}};
-$('vstart').onchange=()=>keep('karaoke-vstart',$('vstart').value);$('vtick').onchange=()=>keep('karaoke-tick',$('vtick').checked?'1':'0');
+$('vstart').onchange=()=>{keep('karaoke-vstart',$('vstart').value);drawV1()};$('vtick').onchange=()=>keep('karaoke-tick',$('vtick').checked?'1':'0');
 async function micOn(){
   $('verr').hidden=true;
   try{
@@ -926,7 +928,7 @@ function click(strong){
   o.frequency.value=strong?2600:2000;g.gain.setValueAtTime(strong?.3:.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.035);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.04);A.mask=performance.now()+190;
 }
 function begin(){
-  const p=rs().at(-1),s=vs==='m'?52:vs==='f'?57:+$('vstart').value,c=p&&vmode==='cont';
+  const p=rs().at(-1),s=VS[vs]??+$('vstart').value,c=p&&vmode==='cont';
   VR={s,prev:c?p:null,hi:null,lo:null,ch:null,fa:null};setPhase(0);
 }
 function setPhase(p){
