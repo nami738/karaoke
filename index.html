@@ -80,7 +80,7 @@ button.opt::after{content:"";width:9px;height:9px;border:solid var(--sub);border
 .opt:has(:disabled){opacity:.55}
 .back{justify-self:start;color:var(--hi);font-weight:600;padding:0 4px 0 0}
 .warn{border:2px solid var(--hi);border-radius:8px;padding:12px 14px;margin:0}.warn b{display:block;color:var(--hi);font-size:17px}
-#v2{text-align:center;justify-items:stretch}#vphase{font-size:17px;font-weight:800;margin:0}
+#vphase.am{color:light-dark(#137a38,#5fd58a);font-size:22px}#v2{text-align:center;justify-items:stretch}#vphase{font-size:17px;font-weight:800;margin:0}
 .ring{position:relative;width:min(62vw,236px);aspect-ratio:1;margin:auto}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:13;stroke:var(--line)}.ring #varc{stroke:var(--hi);stroke-linecap:round}.ring.f #varc{stroke:#2f7fd8}
 .ring div{position:absolute;inset:0;display:grid;place-content:center}.ring b{font-size:36px;font-weight:800;line-height:1.15}.ring .cnt b{font-size:22px}.ring #vcnt{font-size:84px;font-weight:800;line-height:1}
 #vmsg{font-size:19px;font-weight:800;min-height:1.6em;margin:0}
@@ -243,7 +243,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <section id="empty" hidden><h2>最初の1曲を記録しよう</h2>
 <p>下の「記録を追加」から曲名と点数を入れると、ここに点数のグラフが出ます。2回目からは、曲は選ぶだけです。</p>
 <button class="plain" id="imp0">持っている記録（CSV）を読み込む</button></section>
-<section id="years" hidden><h2>年間まとめ</h2><p class="note">年が明けて最初に開いたときに、自動で始まります。</p><div class="gbtn" id="ylist"></div></section>
+<section id="years" hidden><h2>年間まとめ</h2><div class="gbtn" id="ylist"></div></section>
 </main>
 
 <div class="bar"><button class="main" id="add">記録を追加</button></div>
@@ -846,17 +846,20 @@ const hz=n=>440*2**((n-69)/12);
 const span=(a,b)=>{const d=b-a,o=Math.floor(d/12),r=d%12;return[o&&`${o}オクターブ`,r&&`${r}半音`].filter(Boolean).join('と')||'1音だけ'};
 const lo0=r=>r.lo??r.s??null,ch0=r=>r.ch??r.s??null,fs0=r=>r.fa==null?null:r.ch!=null?r.ch+1:r.fs??r.fa,rTop=r=>r.fa??ch0(r),rLow=r=>lo0(r)??fs0(r),isB=n=>[1,3,6,8,10].includes(n%12);
 // 鍵盤。r={lo,ch,fa}の範囲を、地声は赤、裏声は青で塗る。goal=今測っている音
-function kb(el,r,{goal=null,play=false}={}){
+function kb(el,r,{goal=null,play=false,aim=[],lab=()=>true}={}){
   const L=lo0(r),C=ch0(r),F=fs0(r);
-  let a=Math.min(40,(rLow(r)??99)-2,(goal??99)-2),b=Math.max(84,(rTop(r)??0)+2,(goal??0)+2);while(isB(a))a--;while(isB(b))b++;
-  const ns=Array.from({length:b-a+1},(_,i)=>a+i),wn=ns.filter(n=>!isB(n)).length,W=360/wn,T=goal==null?44:4,H=84,x={};let i=0;
+  let a=Math.min(40,(rLow(r)??99)-2,(goal??99)-2,...aim.map(n=>n-2)),b=Math.max(84,(rTop(r)??0)+2,(goal??0)+2,...aim.map(n=>n+2));while(isB(a))a--;while(isB(b))b++;
+  const ns=Array.from({length:b-a+1},(_,i)=>a+i),wn=ns.filter(n=>!isB(n)).length,W=360/wn,T=aim.length?30:goal==null?44:4,H=84,x={};let i=0;
   ns.forEach(n=>{x[n]=isB(n)?i*W:i++*W+W/2});
   const kind=n=>L!=null&&n>=L&&n<=C?1:F!=null&&n>=F&&n<=r.fa?2:0,del=n=>play?` class="on" style="animation-delay:${(n-(rLow(r)??n))*28+200}ms"`:'';
-  const key=n=>{const k=kind(n),B=isB(n),c=n===goal?'#ffb52e':B?['#2c2c2f','#8f1813','#12407c'][k]:['#fff','#e8453d','#3f8ce0'][k],g=B?`x="${(x[n]-W*.31).toFixed(2)}" width="${(W*.62).toFixed(2)}" y="${T}" height="${H*.6}"`:`x="${(x[n]-W/2+.4).toFixed(2)}" width="${(W-.8).toFixed(2)}" y="${T}" height="${H}"`;
-    return(play&&k?`<rect ${g} rx="1.5" fill="${B?'#2c2c2f':'#fff'}" stroke="#8a8a90" stroke-width=".6"/>`:'')+`<rect ${g} rx="1.5" fill="${c}" stroke="#8a8a90" stroke-width=".6"${k?del(n):''}/>`};
+  const key=n=>{const k=kind(n),B=isB(n),am=aim.includes(n),c=n===goal?'#ffb52e':am&&!k?'#35b565':B?['#2c2c2f','#8f1813','#12407c'][k]:['#fff','#e8453d','#3f8ce0'][k],g=B?`x="${(x[n]-W*.31).toFixed(2)}" width="${(W*.62).toFixed(2)}" y="${T}" height="${H*.6}"`:`x="${(x[n]-W/2+.4).toFixed(2)}" width="${(W-.8).toFixed(2)}" y="${T}" height="${H}"`;
+    return(play&&k?`<rect ${g} rx="1.5" fill="${B?'#2c2c2f':'#fff'}" stroke="#8a8a90" stroke-width=".6"/>`:'')+`<rect ${g} rx="1.5" fill="${c}" stroke="${am?'#137a38':'#8a8a90'}" stroke-width="${am?2:.6}"${k?del(n):''}/>`};
   let s=ns.filter(n=>!isB(n)).map(key).join('')+ns.filter(isB).map(key).join('');
-  const txt=(n,y,t,c='')=>{const w=t.length*7.4/2;return`<text x="${Math.max(w,Math.min(360-w,x[n])).toFixed(1)}" y="${y}" text-anchor="middle"${c&&` class="${c}"`}>${t}</text>`};
-  if(goal==null&&rLow(r)!=null){
+  const txt=(n,y,t,c='')=>{const w=[...t].reduce((a,c)=>a+(c>'\u2fff'?14:8.4),2)/2;return`<text x="${Math.max(w,Math.min(360-w,x[n])).toFixed(1)}" y="${y}" text-anchor="middle"${c&&` class="${c}"`}>${t}</text>`};
+  // 目標の音の上に三角の印。名前は、今測っている部分の目標だけに付ける
+  aim.forEach(n=>s+=`<path d="M${x[n]-5} 19h10l-5 8z" fill="#1f9a4c"/>`);
+  const ln=aim.filter(lab).sort((p,q)=>p-q);ln.filter((n,i)=>!i||x[n]-x[ln[0]]>110&&i===ln.length-1).forEach(n=>s+=txt(n,14,'目標 '+note(n),'b'));
+  if(goal==null&&!aim.length&&rLow(r)!=null){
     const bar=(p,q,c,t)=>{const u=x[p]-W/2+1,v=x[q]+W/2-1;return`<rect x="${u}" y="34" width="${Math.max(4,v-u)}" height="5" rx="2.5" fill="${c}"/><text class="b" x="${Math.max(14,Math.min(346,(u+v)/2))}" y="28" text-anchor="middle">${t}</text>`};
     if(L!=null)s+=bar(L,C,'#e8453d','地声');
     if(F!=null&&(r.ch==null||r.fa>r.ch+1))s+=bar(r.ch==null?F:F+1,r.fa,'#3f8ce0','裏声');
@@ -1055,6 +1058,9 @@ function step2(){
   if(n!==v.n||v.np!==v.T.p){v.n=n;v.np=v.T.p;v.left=3}
   vShow('v2');listen();
 }
+const aims=()=>[...new Set(S.goals.filter(g=>g.type==='range'&&!ev(g).done).map(g=>g.target))];
+// 今測っている音が、今の測り方（地声・裏声、上・下）の目標かどうか
+const isAim=(n,p)=>S.goals.some(g=>g.type==='range'&&!ev(g).done&&g.target===n&&g.part===['lo','ch','fa'][p]);
 function doneKeys(){const v=VR,T=v.T,a=lo0(v.old||{});return T.p===0?{lo:T.ok,ch:T.ok==null?null:v.hi}:T.p===1?{lo:T.ok==null&&v.hi==null?null:v.lo??v.base??a??T.ok,ch:T.ok??v.hi}:{lo:v.lo??v.base??a,ch:v.ch??v.base??a,fa:T.ok,fs:T.floor}}
 const say=t=>{if($('vmsg').textContent!==t)$('vmsg').textContent=t};
 function listen(){
@@ -1063,7 +1069,7 @@ function listen(){
   $('vphase').textContent=VP[v.T.p][0].replace('ここから裏声！','裏声最高音へ');$('vring').classList.toggle('f',v.T.p===2);
   $('vnote').textContent=note(n);$('vnote').dataset.n=n;$('vin').className='';$('vcnt').textContent='';$('varc').setAttribute('stroke-dasharray','0 100');$('varc').style.opacity=0;
   $('vagain').textContent='もう一度、お手本から';$('vshift').hidden=!(v.T.p<2&&!v.prev&&v.T.ok==null);$('vtune').className='tune';$('vtune').lastElementChild.style.opacity=0;
-  kb($('vkb'),doneKeys(),{goal:n});say('お手本を聞いてください');$('v2').dataset.st='play';
+  kb($('vkb'),doneKeys(),{goal:n,aim:aims(),lab:q=>isAim(q,v.T.p)});const am=isAim(n,v.T.p);$('vphase').classList.toggle('am',am);if(am)$('vphase').textContent='目標の音です！';say('お手本を聞いてください');$('v2').dataset.st='play';
   later(()=>tone(n,1.3),150);
   const frame=()=>{
     if(!A)return;vLoop=requestAnimationFrame(frame);const now=performance.now();if(now-last<28)return;const dt=Math.min(.1,(now-last)/1000);last=now;
@@ -1079,7 +1085,7 @@ function listen(){
     $('varc').style.opacity=g.t>0?1:0;$('varc').setAttribute('stroke-dasharray',`${g.t/HOLD*100} 100`);
     $('vin').className=g.t>0?'cnt':'';$('vcnt').textContent=g.t>0&&!won?Math.ceil(HOLD-g.t):'';
     const u=$('vtune').lastElementChild;u.style.opacity=d==null?0:1;if(d!=null)u.style.left=50+Math.max(-48,Math.min(48,d/3*50))+'%';$('vtune').className='tune'+(hit?' ok':'');
-    if(won){cancelAnimationFrame(vLoop);$('v2').dataset.st='ok';say('クリア！');$('varc').setAttribute('stroke-dasharray','100 100');v.T.ok=n;if(v.T.p<2){v.hi=Math.max(v.hi??n,n);v.base??=n}kb($('vkb'),doneKeys(),{goal:null});later(step2,900);return}
+    if(won){cancelAnimationFrame(vLoop);$('v2').dataset.st='ok';say('クリア！');$('varc').setAttribute('stroke-dasharray','100 100');v.T.ok=n;if(v.T.p<2){v.hi=Math.max(v.hi??n,n);v.base??=n}kb($('vkb'),doneKeys(),{goal:null,aim:aims(),lab:q=>isAim(q,v.T.p)});if(isAim(n,v.T.p))say('目標の音をクリア！');later(step2,isAim(n,v.T.p)?1600:900);return}
     if(!masked){if(hit)say('そのまま！');else if(d==null){if(g.gap>.3)say('「あー」と伸ばしてください')}
       else{const o=Math.round(d/12);say(o&&Math.abs(d-o*12)<.6?`${Math.abs(o)}オクターブ${o<0?'低い':'高い'}声です`:d<0?'もう少し高く':'もう少し低く')}}
     if(now-begun>(g.t>0?20000:11000)){cancelAnimationFrame(vLoop);tryFail()}
@@ -1107,8 +1113,9 @@ function finish(){
 }
 
 // ---- 年間まとめ ----
-const yearsOf=()=>[...new Set(S.recs.map(r=>r.date.slice(0,4)))].sort().reverse();
-function drawYears(){const y=yearsOf();$('years').hidden=!y.length;$('ylist').innerHTML=y.map(v=>`<button class="plain" data-y="${v}">${v}年${v===today().slice(0,4)?'（途中経過）':''}</button>`).join('')}
+// 今年の分は年明けのお楽しみ。終わった年だけを出す
+const yearsOf=()=>[...new Set(S.recs.map(r=>r.date.slice(0,4)))].filter(y=>y<today().slice(0,4)).sort().reverse();
+function drawYears(){const y=yearsOf();$('years').hidden=!y.length;$('ylist').innerHTML=y.map(v=>`<button class="plain" data-y="${v}">${v}年</button>`).join('')}
 $('ylist').onclick=e=>{const b=e.target.closest('[data-y]');if(b)openYear(b.dataset.y)};
 let Y=null,yi=0;
 // その年の音域の広がり。前の年（なければ、それより前で一番新しい年）の記録と比べる。
@@ -1126,16 +1133,17 @@ function yearRange(y){
   return{r,up};
 }
 function openYear(y){
+  if(y>=today().slice(0,4))return;
   const a=S.recs.filter(r=>r.date.startsWith(y)).sort(asc);if(!a.length)return;
   const by={},bm={};a.forEach(r=>{(by[r.song]??=[]).push(r);const k=r.song+'|'+r.m;(bm[k]??=[]).push(r)});
   const cnt=Object.values(by).sort((p,q)=>q.length-p.length||top(q).score-top(p).score),mx=cnt[0].length,tie=cnt.filter(c=>c.length===mx),most=tie.slice(0,3).map(c=>name(c[0].song));
   const ms=machines().filter(m=>a.some(r=>r.m===m));if(a.some(r=>!r.m))ms.push('');
   const best=ms.map(m=>top(a.filter(r=>r.m===m)));
   const grow=Object.values(bm).map(c=>({f:c[0],b:top(c)})).map(o=>({...o,d:o.b.score-o.f.score})).sort((p,q)=>q.d-p.d)[0];
-  const days=new Set(a.map(r=>r.date)).size,kinds=cnt.length,won=S.goals.filter(g=>ev(g).done?.startsWith(y)).length,now=y===today().slice(0,4);
+  const days=new Set(a.map(r=>r.date)).size,kinds=cnt.length,won=S.goals.filter(g=>ev(g).done?.startsWith(y)).length;
   const mon=Array.from({length:12},(_,i)=>a.filter(r=>+r.date.slice(5,7)===i+1).length),mm=Math.max(...mon);
   const md=d=>`${+d.slice(5,7)}月${+d.slice(8)}日`,sc=v=>{const[i,d]=f3(v).split('.');return`${i}<small>.${d}点</small>`};
-  Y=[['#161618',`<p class="ttl num">${y}年</p><p class="ttl">カラオケまとめ</p><p>${now?'ここまでの途中経過です。':+y===+today().slice(0,4)-1&&today().slice(5,7)==='01'?'今年もよろしく！去年の歌をふり返ろう。':'この年の歌をふり返ろう。'}</p>`,1],
+  Y=[['#161618',`<p class="ttl num">${y}年</p><p class="ttl">カラオケまとめ</p><p>${+y===+today().slice(0,4)-1&&today().slice(5,7)==='01'?'今年もよろしく！去年の歌をふり返ろう。':'この年の歌をふり返ろう。'}</p>`,1],
     ['#c4261e',`<h2>${y}年に歌ったのは</h2><p class="huge num" data-n="${a.length}">${a.length}<small>曲</small></p><p>カラオケに行った日は${days}日。<br>${kinds}種類の曲を歌いました。</p>`],
     ['#161618',mx>1?`<h2>一番歌った曲${tie.length>1?`（同数${tie.length}曲）`:''}</h2>${most.map(n=>`<p class="ttl">${esc(n)}</p>`).join('')}<p class="blk">${tie.length>1?'それぞれ':''}${mx}回歌いました。</p>`:`<h2>同じ曲は2回歌わず</h2><p class="ttl">${kinds}曲すべて違う曲</p>`],
     ['#3a3a41',`<h2>ベストスコア</h2>`+best.map(r=>`<div class="blk"><p>${esc(r.m||'機種なし')}</p><p class="big num">${sc(r.score)}</p><p><b>${esc(name(r.song))}</b>・${md(r.date)}</p></div>`).join('')]];
