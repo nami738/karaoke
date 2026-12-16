@@ -60,6 +60,9 @@ header{background:var(--bg);overflow:hidden;padding-top:env(safe-area-inset-top)
 #best small{font-size:.5em;letter-spacing:-.02em}#best i{font:700 16px "Hiragino Sans",sans-serif;margin-left:5px;letter-spacing:0}
 main.wrap{padding-inline:12px;padding-top:2px}
 section{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px 16px;margin-top:14px;scroll-margin-top:10px}
+#cdist svg{display:block;width:100%;margin-top:8px;touch-action:manipulation}#cdist text{font:13px system-ui,sans-serif;fill:var(--sub)}#cdist .n{font-weight:700;fill:var(--ink);stroke:var(--bg);stroke-width:5px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}#cdist .av{font-weight:700;fill:var(--ink)}
+#cdist .bars{transform-box:fill-box;transform-origin:bottom}#cdist .go .bars{animation:grow .55s cubic-bezier(.2,.8,.2,1) backwards}@keyframes grow{from{transform:scaleY(0)}}
+#cdist [role=button]{cursor:pointer}#cdist [role=button]:focus{outline:none}#cdist [role=button]:focus-visible .hit{stroke:var(--hi);stroke-width:2}
 .kb{display:block;width:100%;height:auto;margin-top:10px}.kb text{font:13px system-ui,sans-serif;fill:var(--sub)}.kb .b{font-weight:800;fill:var(--ink);font-size:14px}
 .kb .on{animation:kon .35s ease-out backwards}@keyframes kon{from{opacity:0}}
 .span{font-size:28px;font-weight:800;line-height:1.2;margin:4px 0 0;letter-spacing:-.02em}
@@ -234,6 +237,8 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <div class="sel"><button class="pk" id="song" aria-haspopup="dialog"></button></div>
 <p class="note" id="sinfo"></p>
 <div class="chart" id="csong"></div><div class="read" id="rsong" aria-live="polite"></div><button class="plain" id="sgoal" style="margin-top:10px"></button></section>
+<section><h2>得点の分布</h2><p class="note" id="dinfo"></p>
+<p class="key" id="dkey" hidden></p><div id="cdist"></div><div class="read" id="rdist" aria-live="polite"></div></section>
 <section><h2>十八番ランキング</h2>
 <div class="seg" id="rmode" role="group" aria-label="並べ方"></div><p class="note" id="rnote" style="margin-top:10px"></p>
 <div id="rlist"></div><button class="plain" id="rmore" style="margin-top:16px">さらに表示</button></section>
@@ -526,6 +531,30 @@ const steady=v=>v<.5?'とても安定':v<1?'安定':v<2?'少し波あり':'波�
 // 成長中: 同じ機種で2回以上歌い、最新の点数がそれまでの最高点を超えている
 const rising=(id,m)=>(m==='*'?machines():[m]).some(k=>{const a=ofSong(id,k);return a.length>1&&a.at(-1).score>top(a.slice(0,-1)).score});
 const badge=(id,m)=>rising(id,m)?'<span class="up">成長中！</span>':'';
+// 得点の分布: 何点台が何回あったか。幅が広いときは2点・5点きざみにまとめる
+const DC=['var(--hi)','var(--lo)','#3f8ce0','#8a8a90'];let dSel=null,dSeen=false;
+function drawDist(go=false){
+  const a=V(),W=$('cdist').clientWidth;if(!a.length||!W)return;
+  const mn=Math.min(...a.map(r=>r.score)),mx=Math.max(...a.map(r=>r.score)),st=mx-mn>40?5:mx-mn>20?2:1;
+  const lo=Math.floor(mn/st)*st,N=Math.floor(mx/st)-Math.floor(mn/st)+1,ms=[...new Set(a.map(r=>r.m))].sort((p,q)=>a.filter(r=>r.m===q).length-a.filter(r=>r.m===p).length);
+  const B=Array.from({length:N},(_,i)=>({f:lo+i*st,l:a.filter(r=>Math.floor(r.score/st)*st===lo+i*st)})),top1=Math.max(...B.map(b=>b.l.length)),m=avg(a);
+  const H=190,y0=34,y1=160,bw=Math.min(64,W/N),x0=(W-bw*N)/2,h=n=>n/top1*(y1-y0),every=Math.ceil(30/bw);
+  const nm=b=>b.f>=100?'100点':st===1?`${b.f}点台`:`${b.f}〜${b.f+st-1}点台`;
+  if(dSel==null||!B.some(b=>b.f===dSel&&b.l.length))dSel=B.reduce((p,b)=>b.l.length>=p.l.length?b:p).f;
+  $('dinfo').textContent=`${a.length}回・平均 ${f3(m)}点`;
+  $('dkey').hidden=ms.length<2;$('dkey').innerHTML=ms.map((k,i)=>`<span style="--c:${DC[Math.min(i,3)]}">${esc(k||'機種なし')}</span>`).join('');
+  const ax=Math.max(34,Math.min(W-34,x0+(m-lo)/st*bw)),al=x0+(m-lo)/st*bw;
+  $('cdist').innerHTML=`<svg class="${go&&!still()?'go':''}" viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="得点の分布">${B.map((b,i)=>{
+    let y=y1;const x=x0+i*bw,bars=ms.map((k,j)=>{const n=b.l.filter(r=>r.m===k).length;if(!n)return'';const q=h(n);y-=q;return`<rect x="${x+bw*.09}" y="${y}" width="${bw*.82}" height="${q}" fill="${DC[Math.min(j,3)]}"/>`}).join('');
+    return`<g ${b.l.length?`role="button" tabindex="0" aria-label="${nm(b)} ${b.l.length}回"`:''} data-f="${b.f}" opacity="${b.f===dSel?1:.5}"><g class="bars" style="animation-delay:${i*25}ms">${bars}</g><rect class="hit" x="${x}" y="${y0-16}" width="${bw}" height="${H-y0+16}" fill="transparent"/></g>`}).join('')}
+    <line x1="0" x2="${W}" y1="${y1}" y2="${y1}" stroke="var(--line)"/>${B.map((b,i)=>i%every?'':`<text x="${x0+i*bw+bw/2}" y="${y1+18}" text-anchor="middle">${b.f}</text>`).join('')}
+    <line x1="${al}" x2="${al}" y1="17" y2="${y1}" stroke="var(--ink)" stroke-dasharray="3 4" pointer-events="none"/>${B.map((b,i)=>b.l.length?`<text class="n" x="${x0+i*bw+bw/2}" y="${y1-h(b.l.length)-5}" text-anchor="middle">${b.l.length}</text>`:'').join('')}<text class="av" x="${ax}" y="12" text-anchor="middle">平均 ${m.toFixed(1)}</text></svg>`;
+  const b=B.find(q=>q.f===dSel),l=[...b.l].sort((p,q)=>q.score-p.score),sh=l.slice(0,5);
+  $('rdist').innerHTML=`<b>${nm(b)}</b>　${l.length}回（全体の${Math.round(l.length/a.length*100)}%）<br>${sh.map(r=>`<span class="num">${f3(r.score)}</span> ${esc(name(r.song))}${view==='*'&&r.m?`（${esc(r.m)}）`:''}`).join('<br>')}${l.length>5?`<br>ほか${l.length-5}回`:''}`;
+}
+$('cdist').onclick=e=>{const g=e.target.closest('[role=button]');if(g){dSel=+g.dataset.f;drawDist()}};
+$('cdist').onkeydown=e=>{const g=e.target.closest('[role=button]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();dSel=+g.dataset.f;drawDist();$('cdist').querySelector(`[data-f="${dSel}"]`).focus()}};
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&!dSeen&&$('cdist').firstChild){dSeen=true;drawDist(true)}},{threshold:.4}).observe($('cdist'));
 let rmode=load('karaoke-rank')||'avg',rshown=10;
 function drawRank(){
   seg($('rmode'),[['avg','平均点'],['best','最高点'],['steady','安定度']],rmode);
@@ -577,7 +606,7 @@ function render(){
   if(!has)return;
   const ss=recent().filter(s=>vs.some(r=>r.song===s.id));
   if(!ss.some(s=>s.id===cur))cur=ss[0].id;
-  drawDay();drawSong();drawRank();
+  drawDay();drawSong();drawDist(dSeen);drawRank();
   updateHist();
 }
 const refresh=()=>{if($('hdlg').open)updateHist();if($('ldlg').open)drawSongs()};
@@ -619,7 +648,7 @@ function stats(){
   $('pbest').textContent=a.length?f3(top(a).score):'なし';$('plast').textContent=a.length?f3(a.at(-1).score):'なし';
 }
 document.querySelectorAll('.mach').forEach(e=>e.onclick=v=>{const b=v.target.closest('[data-m]');if(!b)return;mach=b.dataset.m;if(!editing)keep('karaoke-mach',mach);drawMach();drawList();stats()});
-$('view').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;view=b.dataset.m;keep('karaoke-view',view);shown=15;rshown=10;render()};
+$('view').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;view=b.dataset.m;keep('karaoke-view',view);shown=15;rshown=10;dSel=null;render()};
 // 「92222」のように小数点なしで打っても 92.222 と読む
 function parse(v){
   let t=v.normalize('NFKC').trim().replace(/[,、。]/g,'.');
@@ -1236,7 +1265,7 @@ $('file').onchange=async e=>{
   }catch(err){toast('このファイルは読み込めませんでした。バックアップか、見出しのあるCSVを選んでください。')}
 };
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('cancel',e=>{e.preventDefault();d.id==='rec'?endRec():d.id==='goal'?endGoal():d.id==='vdlg'?vClose():d.id==='pndlg'?pClose():shut(d)}));
-let lastW=document.body.clientWidth;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==lastW){lastW=w;if(V().length){quiet=true;drawDay();drawSong();quiet=false}}});
+let lastW=document.body.clientWidth;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==lastW){lastW=w;if(V().length){quiet=true;drawDay();drawSong();drawDist();quiet=false}}});
 render();ro.observe(document.body);
 // レコード: ゆっくり回り続け、指で横に動かすと手で回せる。はじくと勢いがついて、だんだん元の速さに戻る
 {
