@@ -973,7 +973,7 @@ const vShow=id=>{['va','vb','vc','vf','vd','vn','v2','v3'].forEach(x=>$(x).hidde
 const later=(f,ms)=>vTimers.push(setTimeout(f,ms));
 const vChecks=()=>[...$('vc').querySelectorAll('input')];
 // 準備の画面: どこから → どこを測る → （最初からなら）声のタイプ、換声点 → 開始
-let vBack=[];
+let vBack=[];const vHome=()=>rs().length?'vc':'vb';
 const vGo=id=>{const c=['va','vb','vc','vf','vd'].find(x=>!$(x).hidden);if(c&&c!==id)vBack.push(c);vShow(id)};
 const vSel=()=>vChecks().filter(c=>c.checked&&!c.disabled).map(c=>+c.value).sort();
 function vFirst(){VR=null;vBack=[];$('verr').hidden=true;$('vsl').hidden=true;if(rs().length)vShow('va');else vParts('new',true)}
@@ -981,7 +981,7 @@ function vParts(mode,first){
   vmode=mode;const p=rs().at(-1),c=mode==='cont',t=k=>p[k]!=null?`前回 ${note(p[k])}`:'前回は測定なし';
   $('vc1').textContent=c?t('ch'):'基準音から上へ';$('vc2').textContent=c?t('fa'):'換声点から上へ';$('vc0').textContent=c?t('lo'):'基準音から下へ';
   vChecks().forEach(x=>{const k=['lo','ch','fa'][x.value];x.disabled=c&&p[k]==null&&!(k==='fa'&&p.ch!=null);x.checked=!x.disabled});
-  $('vcgo').disabled=false;$('vc').querySelector('[data-b]').hidden=!!first;first?vShow('vc'):vGo('vc');
+  $('vcgo').disabled=false;$('vb').querySelector('[data-b]').hidden=!!first;first?vShow('vb'):vGo('vc'); // 初めてのときは選ばせず、全部測る
 }
 function vAfter(from){ // 選んだ内容に合わせて、次に聞くことを決める
   const q=vSel(),ch=rs().at(-1)?.ch;if(vmode==='cont')return vGo('vd'),vReady();
@@ -1000,7 +1000,7 @@ $('vfs').innerHTML=Array.from({length:36},(_,i)=>`<option value="${48+i}">${note
 $('vb').onclick=e=>{const b=e.target.closest('[data-sex]');if(!b)return;vs=b.dataset.sex;keep('karaoke-sex',vs);if(vs==='x'){$('vsl').hidden=false;$('vsgo').scrollIntoView({block:'nearest'})}else{$('vsl').hidden=true;vAfter('vb')}};
 $('vsgo').onclick=()=>{keep('karaoke-vstart',$('vstart').value);vAfter('vb')};$('vfgo').onclick=()=>vAfter('vf');
 $('vc').onchange=()=>$('vcgo').disabled=!vSel().length;$('vcgo').onclick=()=>vAfter('vc');
-$('vdlg').addEventListener('click',e=>{if(e.target.closest('[data-b]'))vShow(vBack.pop()||'vc')});
+$('vdlg').addEventListener('click',e=>{if(e.target.closest('[data-b]'))vShow(vBack.pop()||vHome())});
 // お手本の音量（1〜10）。変えたらすぐ鳴らし直して確かめられる
 let vol=Math.max(1,Math.min(10,+load('karaoke-vol')||7)),volT=0;
 const volSet=d=>{vol=Math.max(1,Math.min(10,vol+d));keep('karaoke-vol',vol);drawVol();clearTimeout(volT);volT=setTimeout(()=>{if(A&&!$('v2').hidden&&$('v2').dataset.st!=='ok')listen()},350)};
@@ -1138,7 +1138,7 @@ $('vagain').onclick=listen;$('vno').onclick=fail;
 $('vshift').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const T=VR.T;VR.s=T.s=T.q=Math.max(36,Math.min(76,VR.n+ +b.dataset.d));T.bad.clear();step2()};
 function endPhase(){
   const v=VR,T=v.T;cancelAnimationFrame(vLoop);
-  if(T.ok==null&&(T.p<2||v.sel.length===1)){VR=null;micOff();vBack=[];vReady(T.p<2?'声をうまく聞き取れませんでした。静かな場所で、スマホを口に近づけて試してください。':'換声点の音が裏声で出ませんでした。戻って、換声点の音を変えてみてください。');$('vdb').hidden=false;vBack=['vc'];return}
+  if(T.ok==null&&(T.p<2||v.sel.length===1)){VR=null;micOff();vBack=[];vReady(T.p<2?'声をうまく聞き取れませんでした。静かな場所で、スマホを口に近づけて試してください。':'換声点の音が裏声で出ませんでした。戻って、換声点の音を変えてみてください。');$('vdb').hidden=false;vBack=[vHome()];return}
   if(T.p===0){v.lo=T.ok;if(v.ch!=null&&!v.sel.includes(1))v.ch=Math.max(v.ch,v.hi)}
   else if(T.p===1)v.ch=T.ok;else v.fa=T.ok;
   const n=v.sel[v.sel.indexOf(T.p)+1];n==null?finish():setPhase(n);
