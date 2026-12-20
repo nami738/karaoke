@@ -267,6 +267,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <form class="db" id="s2" hidden novalidate>
 <div class="pick"><b id="pname"></b><button type="button" id="change">曲を変える</button></div>
 <div class="seg mach" role="group" aria-label="機種"></div>
+<div class="vol" role="group" aria-label="キー" id="pkey2"><span>キー<small style="display:block;font-weight:400;color:var(--sub)">違うキーは別の曲として記録</small></span><button type="button" data-k="-1" aria-label="キーを下げる">−</button><b class="num" aria-live="polite"></b><button type="button" data-k="1" aria-label="キーを上げる">＋</button></div>
 <div class="two"><p>この曲の最高点<b class="num" id="pbest"></b></p><p>前回<b class="num" id="plast"></b></p></div>
 <label for="score">点数</label>
 <input id="score" class="num" inputmode="decimal" autocomplete="off" placeholder="92.222" aria-describedby="hint">
@@ -282,7 +283,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 <h2>バックアップ</h2>
 <p class="note">記録はこの端末の中だけに保存されています。機種変更やアプリの削除に備えて、ときどき書き出して「ファイル」などに保存してください。</p>
 <p class="note" id="lastbk"></p>
-<p class="note">CSVは、1行目に「記録日・曲名・点数・機種」の見出しがあるものを読み込めます。</p>
+<p class="note">CSVは、1行目に「記録日・曲名・点数・機種」の見出しがあるものを読み込めます。「キー」の列（+2、-3、原曲など）があれば、キーも読み込みます。</p>
 <button class="plain" id="exp">バックアップを書き出す</button>
 <button class="plain" id="imp">バックアップやCSVを読み込む</button>
 <input type="file" id="file" accept=".json,.csv,application/json,text/csv" hidden>
@@ -300,6 +301,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog.out{animation:dow
 
 <dialog id="sdlg" aria-labelledby="st"><div class="dh"><h2 id="st" tabindex="-1" autofocus>曲の編集</h2><button id="sclose">閉じる</button></div>
 <form class="db" id="sform"><label>曲名<input id="sname" autocomplete="off"></label>
+<div class="vol" role="group" aria-label="キー" id="skey"><span>キー<small style="display:block;font-weight:400;color:var(--sub)">違うキーは別の曲として記録</small></span><button type="button" data-k="-1" aria-label="キーを下げる">−</button><b class="num" aria-live="polite"></b><button type="button" data-k="1" aria-label="キーを上げる">＋</button></div>
 <label>よみがな（曲一覧の並び順に使います）<input id="skana" autocomplete="off" placeholder="ひらがなで入力"></label>
 <p class="note" id="snote"></p>
 <button class="main">保存</button><button type="button" class="plain bad" id="sdel"></button></form></dialog>
@@ -392,12 +394,12 @@ const long=s=>{const[y,m,d]=s.split('-').map(Number);return`${y}年${m}月${d}�
 const okDate=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s))return false;const[y,m,d]=s.split('-').map(Number),t=new Date(y,m-1,d);return t.getMonth()===m-1&&t.getDate()===d};
 const okScore=n=>typeof n==='number'&&n>=0&&n<=100;
 
-// 保存データ: songs=[{id,name,kana:よみがな}], recs=[{id,song,score,date,at,m:機種}], goals=[{id,song,m,target,base,beat}]（songが空なら機種の目標、beatなら「targetの記録を超える」目標）
+// 保存データ: songs=[{id,name,kana:よみがな,key:キー（原曲は0で省略）}]。同じ曲でもキーが違えば別の曲, recs=[{id,song,score,date,at,m:機種}], goals=[{id,song,m,target,base,beat}]（songが空なら機種の目標、beatなら「targetの記録を超える」目標）
 // 音域の目標は {id,type:'range',part,target:音}。ranges=[{id,date,at,lo:最低音,ch:地声の最高音,fa:裏声の最高音かnull,sel:一部だけ測ったときの測った部分}]。
 // まだ測ったことがない部分はnull。そのときだけ s=地声で出せた基準音、fs=裏声を始めた音 を持つ（音は半音ごとの番号。60がmid2C）
 function clean(o){
   if(!o||!Array.isArray(o.songs)||!Array.isArray(o.recs))throw Error('format');
-  const songs=o.songs.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&s.name.trim()).map(s=>({id:s.id,name:s.name.trim(),...(typeof s.kana==='string'&&s.kana.trim()?{kana:s.kana.trim()}:{})}));
+  const songs=o.songs.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&s.name.trim()).map(s=>({id:s.id,name:s.name.trim(),...(typeof s.kana==='string'&&s.kana.trim()?{kana:s.kana.trim()}:{}),...(Number.isInteger(s.key)&&s.key&&Math.abs(s.key)<=12?{key:s.key}:{})}));
   const ids=new Set(songs.map(s=>s.id));
   const recs=o.recs.filter(r=>r&&typeof r.id==='string'&&ids.has(r.song)&&okScore(r.score)&&okDate(String(r.date))).map(r=>({id:r.id,song:r.song,score:r.score,date:r.date,at:+r.at||0,m:typeof r.m==='string'?r.m.trim():''}));
   const goals=(Array.isArray(o.goals)?o.goals:[]).filter(g=>g&&typeof g.id==='string'&&['score',undefined].includes(g.type)&&g.target>0&&g.target<=100&&(!g.song||ids.has(g.song)))
@@ -460,7 +462,10 @@ function commit(next){
 }
 const copy=()=>JSON.parse(JSON.stringify(S));
 const asc=(a,b)=>a.date<b.date?-1:a.date>b.date?1:a.at-b.at;
-const name=id=>S.songs.find(s=>s.id===id)?.name||'';
+const kl=k=>k?`キー${k>0?'+':'−'}${Math.abs(k)}`:'原曲';
+const sname=s=>s?s.name+(s.key?`（${kl(s.key)}）`:''):'',name=id=>sname(S.songs.find(s=>s.id===id));
+const sk=s=>norm(s.name)+'|'+(s.key||0); // 曲名とキーで同じ曲かを決める
+const pkey=v=>{const t=String(v??'').normalize('NFKC').replace(/\s|キー|key/gi,'').replace(/[−‐－ー♭]/g,'-').replace(/[♯#]/g,'+');if(!t||t==='原曲')return 0;if(!/^[+-]?\d{1,2}$/.test(t))return null;const n=+t;return Math.abs(n)<=12?n:null}; // CSVのキー列
 const ofSong=(id,m='*')=>S.recs.filter(r=>r.song===id&&(m==='*'||r.m===m)).sort(asc);
 const V=()=>view==='*'?S.recs:S.recs.filter(r=>r.m===view);
 const machines=()=>[...new Set(['DAM','JOYSOUND',...S.recs.map(r=>r.m).filter(Boolean)])];
@@ -470,7 +475,7 @@ const tag=r=>view==='*'?`<small>${esc(r.m||'機種なし')}</small>`:'';
 const top=a=>a.reduce((b,r)=>!b||r.score>b.score?r:b,null);
 function recent(){
   const last={};S.recs.forEach(r=>{if(!last[r.song]||asc(last[r.song],r)<0)last[r.song]=r});
-  return[...S.songs].sort((a,b)=>{const x=last[a.id],y=last[b.id];return x&&y?asc(y,x):x?-1:y?1:a.name.localeCompare(b.name,'ja')});
+  return[...S.songs].sort((a,b)=>{const x=last[a.id],y=last[b.id];return x&&y?asc(y,x):x?-1:y?1:a.name.localeCompare(b.name,'ja')||(a.key||0)-(b.key||0)});
 }
 
 // なめらかだが、点を超えてふくらまない曲線
@@ -578,8 +583,8 @@ $('rlist').onclick=e=>{const b=e.target.closest('[data-s]');if(b){cur=b.dataset.
 let K=null;
 function pickSong(list,now,m,then){K={list,now,m,then};$('kq').value='';drawPick();$('kdlg').showModal();$('kdlg').scrollTop=0}
 function drawPick(){
-  const k=norm($('kq').value),hit=K.list.filter(s=>norm(s.name).includes(k));
-  $('klist').innerHTML=hit.map(s=>{const b=top(ofSong(s.id,K.m));return`<button class="row" data-s="${esc(s.id)}" aria-current="${s.id===K.now}"><span>${esc(s.name)}${badge(s.id,K.m)}</span><span class="r">${b?`<span class="num">${f3(b.score)}</span>`:'<small>記録なし</small>'}</span></button>`}).join('')||'<p class="note">見つかりません。別の文字で試してください。</p>';
+  const k=norm($('kq').value),hit=K.list.filter(s=>norm(s.name).includes(k)||yomi(s).includes(k));
+  $('klist').innerHTML=hit.map(s=>{const b=top(ofSong(s.id,K.m));return`<button class="row" data-s="${esc(s.id)}" aria-current="${s.id===K.now}"><span>${esc(sname(s))}${badge(s.id,K.m)}</span><span class="r">${b?`<span class="num">${f3(b.score)}</span>`:'<small>記録なし</small>'}</span></button>`}).join('')||'<p class="note">見つかりません。別の文字で試してください。</p>';
 }
 $('kq').oninput=drawPick;$('kq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('kq').blur()};
 $('kclose').onclick=()=>shut($('kdlg'));
@@ -638,12 +643,18 @@ function step(n,dir){const el=$('s'+n);el.classList.remove('fromR','fromL');if(d
 function drawList(){
   const t=$('q').value.trim(),k=norm(t),all=recent(),hit=all.filter(s=>norm(s.name).includes(k));
   $('newsong').hidden=!t||all.some(s=>norm(s.name)===k);$('newsong').textContent=`「${t}」を新しい曲として追加`;
-  $('list').innerHTML=hit.map(s=>{const a=ofSong(s.id,mach);return`<button class="row" data-s="${esc(s.id)}"><span>${esc(s.name)}</span><span class="r">${a.length?`<span class="num">${f3(top(a).score)}</span><small>${esc(mach)}の最高点</small>`:`<small>${esc(mach)}は記録なし</small>`}</span></button>`}).join('')||(t?'':'<p class="note">登録した曲はまだありません。上の欄に曲名を入れてください。</p>');
+  $('list').innerHTML=hit.map(s=>{const a=ofSong(s.id,mach);return`<button class="row" data-s="${esc(s.id)}"><span>${esc(sname(s))}</span><span class="r">${a.length?`<span class="num">${f3(top(a).score)}</span><small>${esc(mach)}の最高点</small>`:`<small>${esc(mach)}は記録なし</small>`}</span></button>`}).join('')||(t?'':'<p class="note">登録した曲はまだありません。上の欄に曲名を入れてください。</p>');
 }
 function openAdd(){editing=null;picked=null;$('q').value='';$('date').value=today();mach=load('karaoke-mach')||mach||'DAM';drawMach();drawList();step(1);$('dlg').showModal()}
+const sib=n=>S.songs.find(s=>norm(s.name)===norm(n)&&s.kana)?.kana;
+function setKey(k){ // キーを変えると、その曲名・キーの曲に切り替わる（なければ新しく作る）
+  const b=picked.name,x=S.songs.find(s=>sk(s)===sk({name:b,key:k}));picked=x||{id:null,name:b,key:k,...(sib(b)?{kana:sib(b)}:{})};
+  const e=$('pkey2');e.querySelector('b').textContent=kl(k);e.querySelectorAll('[data-k]').forEach(q=>q.disabled=Math.abs(k+ +q.dataset.k)>12);
+  const ask=!picked.id&&!yomi(picked);$('nkl').hidden=!ask;if(ask&&!$('nkana').value)$('nkana').value=guess(b);stats();
+}
+$('pkey2').onclick=e=>{const q=e.target.closest('[data-k]');if(q)setKey((picked.key||0)+ +q.dataset.k)};
 function choose(p){
-  picked=p;$('pname').textContent=p.name;
-  const ask=!p.id&&!yomi(p);$('nkl').hidden=!ask;$('nkana').value=ask?guess(p.name):'';
+  picked=p;$('pname').textContent=p.name;$('nkana').value='';setKey(p.key||0);
   stats();
   $('del').hidden=!editing;$('score').value=editing?f3(editing.score):'';hint();step(2,$('dlg').open?'fromR':'');
   if(!editing)$('score').focus();
@@ -684,7 +695,7 @@ $('s2').onsubmit=e=>{
   if(!okDate(d)){toast('日付を入れてください。');return}
   if(!mach){toast('機種を選んでください。');return}
   const N=copy(),old=top(S.recs.filter(r=>r.m===mach)),sb=picked.id?top(ofSong(picked.id,mach)):null;let id=picked.id;
-  if(!id){id=uid();const k=norm($('nkana').value);N.songs.push({id,name:picked.name,...(k?{kana:k}:{})})}
+  if(!id){id=uid();const k=norm($('nkana').value);N.songs.push({id,name:picked.name,...(k?{kana:k}:picked.kana?{kana:picked.kana}:{}),...(picked.key?{key:picked.key}:{})})}
   const ed=editing;
   if(ed)Object.assign(N.recs.find(r=>r.id===ed.id),{song:id,score:n,date:d,m:mach});
   else N.recs.push({id:uid(),song:id,score:n,date:d,at:Date.now(),m:mach});
@@ -693,9 +704,9 @@ $('s2').onsubmit=e=>{
   const won=S.goals.filter(g=>!was.has(g.id)&&ev(g).done);
   if(ed){shut($('dlg'),()=>cheer(won,()=>toast('記録を直しました。',prev)));return}
   document.activeElement?.blur();$('q').value='';drawList();step(1,'fromL');
-  const nm=picked.name,m=mach,up=sb&&n>sb.score&&n<=old.score; // 機種全体の最高点を超えたときは NEW RECORD が出る
+  const nm=sname(picked),m=mach,up=sb&&n>sb.score&&n<=old.score; // 機種全体の最高点を超えたときは NEW RECORD が出る
   const say=()=>{toast(`${nm} ${f3(n)}点を保存しました。`,prev);if(up)congrats(nm,m,sb.score,n)};
-  if(old&&n>old.score)celebrate(`${picked.name}（${mach}）`,n,old.score,()=>cheer(won,say));else cheer(won,say);
+  if(old&&n>old.score)celebrate(`${sname(picked)}（${mach}）`,n,old.score,()=>cheer(won,say));else cheer(won,say);
 };
 $('del').onclick=()=>{const p=S,N=copy();N.recs=N.recs.filter(r=>r.id!==editing.id);if(commit(N)){shut($('dlg'));toast('記録を削除しました。',p)}};
 $('hist').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;editing=S.recs.find(r=>r.id===b.dataset.r);$('date').value=editing.date;mach=editing.m;drawMach();choose(S.songs.find(s=>s.id===editing.song));$('dlg').showModal()};
@@ -717,10 +728,10 @@ function group(y){
 }
 function drawSongs(){
   const k=norm($('lq').value),sung=new Set(S.recs.map(r=>r.song)),co=new Intl.Collator('ja',{numeric:true});
-  const a=S.songs.filter(s=>sung.has(s.id)).map(s=>({s,y:yomi(s)})).filter(x=>norm(x.s.name).includes(k)||x.y.includes(k)).sort((p,q)=>co.compare(p.y,q.y)||co.compare(p.s.name,q.s.name));
+  const a=S.songs.filter(s=>sung.has(s.id)).map(s=>({s,y:yomi(s)})).filter(x=>norm(x.s.name).includes(k)||x.y.includes(k)).sort((p,q)=>co.compare(p.y,q.y)||co.compare(p.s.name,q.s.name)||!!p.s.key-!!q.s.key||(p.s.key||0)-(q.s.key||0));
   const gs=[...ROWS.map(r=>r[0]),'A–Z','0–9','よみがな未設定'].map(g=>[g,a.filter(x=>group(x.y)===g)]).filter(x=>x[1].length);
   $('jump').hidden=gs.length<3||!!k;$('jump').innerHTML=gs.map(([g],i)=>`<button type="button" data-j="${i}">${g==='よみがな未設定'?'未設定':g}</button>`).join('');
-  $('slist').innerHTML=gs.map(([g,l],i)=>`<div class="grp" id="grp${i}"><h3>${g}</h3>${g==='よみがな未設定'?'<p class="note" style="padding:8px 14px 0">タップしてよみがなを入れると、あいうえお順に並びます。</p>':''}${l.map(({s})=>`<button class="row" data-s="${esc(s.id)}"><span>${esc(s.name)}<small>${machines().map(m=>{const r=ofSong(s.id,m);return r.length?`${esc(m)} 最高${f3(top(r).score)}（${r.length}回）`:''}).filter(Boolean).join('<br>')||`${ofSong(s.id).length}回`}</small></span></button>`).join('')}</div>`).join('')||'<p class="note">見つかりません。</p>';
+  $('slist').innerHTML=gs.map(([g,l],i)=>`<div class="grp" id="grp${i}"><h3>${g}</h3>${g==='よみがな未設定'?'<p class="note" style="padding:8px 14px 0">タップしてよみがなを入れると、あいうえお順に並びます。</p>':''}${l.map(({s})=>`<button class="row" data-s="${esc(s.id)}"><span>${esc(sname(s))}<small>${machines().map(m=>{const r=ofSong(s.id,m);return r.length?`${esc(m)} 最高${f3(top(r).score)}（${r.length}回）`:''}).filter(Boolean).join('<br>')||`${ofSong(s.id).length}回`}</small></span></button>`).join('')}</div>`).join('')||'<p class="note">見つかりません。</p>';
 }
 $('lopen').onclick=()=>{$('lq').value='';drawSongs();$('ldlg').showModal();$('ldlg').scrollTop=0};$('lclose').onclick=()=>shut($('ldlg'));
 $('lq').oninput=drawSongs;$('lq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('lq').blur()};
@@ -1216,19 +1227,21 @@ function newYear(){
 
 // 曲の管理とバックアップ
 function drawMenu(){
-  $('songs').innerHTML=recent().map(s=>`<button class="row" data-s="${esc(s.id)}"><span>${esc(s.name)}</span><small>${ofSong(s.id).length}回</small></button>`).join('')||'<p class="note">まだありません。</p>';
+  $('songs').innerHTML=recent().map(s=>`<button class="row" data-s="${esc(s.id)}"><span>${esc(sname(s))}</span><small>${ofSong(s.id).length}回</small></button>`).join('')||'<p class="note">まだありません。</p>';
   let t=null;try{t=localStorage.getItem(BK)}catch(e){}
   $('lastbk').textContent=t?`最後に書き出した日: ${long(t)}`:'まだ書き出していません。';$('exp').disabled=!S.songs.length&&!S.ranges.length;
 }
 $('menu').onclick=()=>{drawMenu();$('mdlg').showModal()};$('mclose').onclick=()=>shut($('mdlg'));
 $('songs').onclick=e=>{const b=e.target.closest('[data-s]');if(b)editOf(S.songs.find(s=>s.id===b.dataset.s))};
-function editOf(song){editSong=song;$('skana').value=song.kana||YOMI[norm(song.name)]||'';
-  const n=ofSong(editSong.id).length;$('sname').value=editSong.name;$('snote').textContent='登録済みの別の曲と同じ名前にすると、記録を1つにまとめます。';$('sdel').textContent=n?`この曲と${n}件の記録を削除`:'この曲を削除';$('sdlg').showModal()}
+let eKey=0;const drawEK=()=>{const e=$('skey');e.querySelector('b').textContent=kl(eKey);e.querySelectorAll('[data-k]').forEach(q=>q.disabled=Math.abs(eKey+ +q.dataset.k)>12)};
+$('skey').onclick=e=>{const q=e.target.closest('[data-k]');if(q){eKey+= +q.dataset.k;drawEK()}};
+function editOf(song){editSong=song;eKey=song.key||0;drawEK();$('skana').value=song.kana||YOMI[norm(song.name)]||'';
+  const n=ofSong(editSong.id).length;$('sname').value=editSong.name;$('snote').textContent='登録済みの別の曲と同じ曲名・同じキーにすると、記録を1つにまとめます。';$('sdel').textContent=n?`この曲と${n}件の記録を削除`:'この曲を削除';$('sdlg').showModal()}
 $('sclose').onclick=()=>shut($('sdlg'));
 $('sform').onsubmit=e=>{e.preventDefault();const v=$('sname').value.trim();if(!v)return;
-  const p=S,N=copy(),k=norm($('skana').value),same=N.songs.find(s=>s.id!==editSong.id&&norm(s.name)===norm(v));
+  const p=S,N=copy(),k=norm($('skana').value),same=N.songs.find(s=>s.id!==editSong.id&&sk(s)===sk({name:v,key:eKey}));
   if(same){N.recs.forEach(r=>{if(r.song===editSong.id)r.song=same.id});N.goals.forEach(g=>{if(g.song===editSong.id)g.song=same.id});N.songs=N.songs.filter(s=>s.id!==editSong.id);same.name=v;if(k)same.kana=k}
-  else{const x=N.songs.find(s=>s.id===editSong.id);x.name=v;if(k)x.kana=k;else delete x.kana}
+  else{const x=N.songs.find(s=>s.id===editSong.id);x.name=v;if(eKey)x.key=eKey;else delete x.key;if(k)x.kana=k;else delete x.kana}
   if(commit(N)){shut($('sdlg'));drawMenu();toast(same?'同じ名前の曲とまとめました。':'曲を直しました。',p)}};
 $('sdel').onclick=()=>{const p=S,N=copy();N.songs=N.songs.filter(s=>s.id!==editSong.id);N.recs=N.recs.filter(r=>r.song!==editSong.id);N.goals=N.goals.filter(g=>g.song!==editSong.id);if(commit(N)){shut($('sdlg'));drawMenu();toast('曲を削除しました。',p)}};
 $('exp').onclick=async()=>{
@@ -1247,17 +1260,18 @@ function fromCSV(t){
     if(q){if(c==='"'){if(t[i+1]==='"'){row[row.length-1]+='"';i++}else q=false}else row[row.length-1]+=c}
     else if(c==='"')q=true;else if(c===',')row.push('');else if(c==='\n'){rows.push(row);row=['']}else if(c!=='\r')row[row.length-1]+=c}
   rows.push(row);
-  const h=rows.shift().map(x=>x.trim()),at=(...n)=>h.findIndex(x=>n.includes(x)),D=at('記録日','日付'),N=at('曲名'),P=at('点数','得点'),M=at('機種');
+  const h=rows.shift().map(x=>x.trim()),at=(...n)=>h.findIndex(x=>n.includes(x)),D=at('記録日','日付'),N=at('曲名'),P=at('点数','得点'),M=at('機種'),K=at('キー');
   if(D<0||N<0||P<0)throw Error('header');
   const songs=[],recs=[],cnt={};let bad=0;
   rows.forEach((r,i)=>{
     if(!r.some(x=>x.trim()))return;
     const nm=(r[N]||'').trim(),sc=parse(r[P]||''),x=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec((r[D]||'').trim()),d=x?`${x[1]}-${pad(x[2])}-${pad(x[3])}`:'',m=M<0?'':(r[M]||'').trim();
-    if(!nm||sc==null||!okDate(d)){bad++;return}
-    let g=songs.find(s=>norm(s.name)===norm(nm));if(!g){g={id:uid(),name:nm};songs.push(g)}
+    const ky=K<0?0:pkey(r[K]);
+    if(!nm||sc==null||!okDate(d)||ky==null){bad++;return}
+    const id_={name:nm,key:ky};let g=songs.find(s=>sk(s)===sk(id_));if(!g){g={id:uid(),name:nm,...(ky?{key:ky}:{})};songs.push(g)}
     // 同じCSVを2回読み込んでも、記録が二重にならないようにする
-    const k=[d,norm(nm),sc,m].join('|');cnt[k]=(cnt[k]||0)+1;
-    if(S.recs.filter(r=>[r.date,norm(name(r.song)),r.score,r.m].join('|')===k).length>=cnt[k])return;
+    const k=[d,sk(id_),sc,m].join('|');cnt[k]=(cnt[k]||0)+1;
+    if(S.recs.filter(r=>[r.date,sk(S.songs.find(s=>s.id===r.song)),r.score,r.m].join('|')===k).length>=cnt[k])return;
     recs.push({id:uid(),song:g.id,score:sc,date:d,at:i,m});
   });
   return{songs,recs,bad};
@@ -1268,7 +1282,7 @@ $('file').onchange=async e=>{
     const u=new Uint8Array(await f.arrayBuffer());let t;
     try{t=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(_){t=new TextDecoder('shift_jis').decode(u)}
     const csv=!/^\s*\{/.test(t)&&fromCSV(t),o=clean(csv||JSON.parse(t)),p=S,N=copy(),map={},have=new Set(N.recs.map(r=>r.id));let n=0;
-    o.songs.forEach(s=>{const x=N.songs.find(t=>t.id===s.id)||N.songs.find(t=>norm(t.name)===norm(s.name));if(x){map[s.id]=x.id;if(s.kana&&!x.kana)x.kana=s.kana}else{N.songs.push(s);map[s.id]=s.id}});
+    o.songs.forEach(s=>{const x=N.songs.find(t=>t.id===s.id)||N.songs.find(t=>sk(t)===sk(s));if(x){map[s.id]=x.id;if(s.kana&&!x.kana)x.kana=s.kana}else{N.songs.push(s);map[s.id]=s.id}});
     o.recs.forEach(r=>{if(!have.has(r.id)){have.add(r.id);N.recs.push({...r,song:map[r.song]});n++}});
     o.goals.forEach(g=>{if(!N.goals.some(x=>x.id===g.id))N.goals.push({...g,song:g.song?map[g.song]:''})});
     o.ranges.forEach(r=>{if(!N.ranges.some(x=>x.id===r.id)){N.ranges.push(r);n++}});
